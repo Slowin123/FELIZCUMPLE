@@ -988,7 +988,7 @@ main {
         <button class="btn go" data-act="fiesta">¡MÁS CONFETI DORADO! ✨</button>
         <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
       </div>
-      <div class="ft">HECHO CON MUCHO CARIÑO · GG, CHAMP!  Dev:Sergio 🏆</div>
+      <div class="ft">HECHO CON MUCHO CARIÑO · GG, CHAMP! 🏆</div>
     </div>
   </section>
 </main>
@@ -1012,88 +1012,59 @@ main {
   const STADIUM_IMG_SRC = "estadio_azteca.jpg";
   const STADIUM_AUDIO_SRC = "estadio_azteca.mp3";
 
-  /* FOTO DE FONDO DEL ESTADIO: EFECTO MANCHA / HUMO ENTRE LAS AURORAS (SIN MARCO CUADRADO) */
+  /* FOTO DE FONDO DEL ESTADIO AZTECA: NÍTIDA AL CENTRO, SOLO ESQUINAS DIFUMINADAS */
   const stadiumBgImg = new Image();
   let stadiumBgReady = false;
   stadiumBgImg.onload = () => { stadiumBgReady = true; };
   stadiumBgImg.onerror = () => { stadiumBgReady = false; };
   stadiumBgImg.src = STADIUM_IMG_SRC;
 
-  const smokeCanvas = document.createElement("canvas");
-  const sCtx = smokeCanvas.getContext("2d");
-  const smokeMask = document.createElement("canvas");
-  const smCtx = smokeMask.getContext("2d");
-
   function drawStadiumBackdrop() {
     if (currentScreen !== "america") return;
 
-    const sw = isMobile ? Math.min(W * 1.15, 520) : Math.min(W * 0.96, 1100);
-    const sh = isMobile ? Math.min(H * 0.42, 340) : Math.min(H * 0.50, 440);
-    const sx = (W - sw) * 0.5;
-    const sy = isMobile ? H * 0.08 : H * 0.09;
+    const imgW = isMobile ? W * 0.96 : W * 0.86;
+    const imgH = isMobile ? H * 0.34 : H * 0.44;
+    const imgX = (W - imgW) * 0.5;
+    const imgY = isMobile ? H * 0.14 : H * 0.15;
 
-    const cw = Math.max(1, Math.round(sw));
-    const ch = Math.max(1, Math.round(sh));
-    if (smokeCanvas.width !== cw || smokeCanvas.height !== ch) {
-      smokeCanvas.width = cw;
-      smokeCanvas.height = ch;
-      smokeMask.width = cw;
-      smokeMask.height = ch;
-    }
+    bx.save();
+    bx.beginPath();
+    bx.roundRect(imgX, imgY, imgW, imgH, isMobile ? 28 : 42);
+    bx.clip();
 
-    sCtx.clearRect(0, 0, cw, ch);
     if (stadiumBgReady && stadiumBgImg.naturalWidth > 0) {
       const iw = stadiumBgImg.naturalWidth;
       const ih = stadiumBgImg.naturalHeight;
-      /* Escala para que se vea amplia y completa sin recortes duros */
-      const scale = Math.min(cw / iw, ch / ih) * (isMobile ? 1.12 : 1.18);
+      const scale = Math.max(imgW / iw, imgH / ih);
       const dw = iw * scale;
       const dh = ih * scale;
-      const dx = (cw - dw) * 0.5;
-      const dy = (ch - dh) * 0.48;
-      sCtx.drawImage(stadiumBgImg, dx, dy, dw, dh);
+      const dx = imgX + (imgW - dw) * 0.5;
+      const dy = imgY + (imgH - dh) * 0.5;
+      bx.globalAlpha = isMobile ? 0.52 : 0.62;
+      bx.drawImage(stadiumBgImg, dx, dy, dw, dh);
     } else {
-      const g = sCtx.createRadialGradient(cw * 0.5, ch * 0.5, 10, cw * 0.5, ch * 0.5, cw * 0.5);
-      g.addColorStop(0, "rgba(56, 189, 248, 0.35)");
-      g.addColorStop(0.6, "rgba(22, 50, 116, 0.22)");
-      g.addColorStop(1, "rgba(5, 8, 20, 0)");
-      sCtx.fillStyle = g;
-      sCtx.fillRect(0, 0, cw, ch);
+      const pitchGrad = bx.createLinearGradient(0, imgY, 0, imgY + imgH);
+      pitchGrad.addColorStop(0, "rgba(22, 50, 116, 0.28)");
+      pitchGrad.addColorStop(0.55, "rgba(20, 83, 45, 0.25)");
+      pitchGrad.addColorStop(1, "rgba(6, 12, 26, 0.52)");
+      bx.globalAlpha = 0.55;
+      bx.fillStyle = pitchGrad;
+      bx.fillRect(imgX, imgY, imgW, imgH);
     }
 
-    /* Máscara orgánica tipo mancha / nube de humo difuminada en todas las orillas */
-    smCtx.clearRect(0, 0, cw, ch);
-    const blobs = [
-      { x: cw * 0.50, y: ch * 0.50, rx: cw * 0.46, ry: ch * 0.42, a: 0.95 },
-      { x: cw * 0.24, y: ch * 0.44, rx: cw * 0.28, ry: ch * 0.34, a: 0.65 },
-      { x: cw * 0.76, y: ch * 0.46, rx: cw * 0.28, ry: ch * 0.34, a: 0.65 },
-      { x: cw * 0.38, y: ch * 0.26, rx: cw * 0.25, ry: ch * 0.24, a: 0.50 },
-      { x: cw * 0.62, y: ch * 0.72, rx: cw * 0.26, ry: ch * 0.24, a: 0.48 }
-    ];
+    /* Solo esquinas y bordes difuminados hacia el fondo, dejando el centro claro */
+    const cx = imgX + imgW * 0.5;
+    const cy = imgY + imgH * 0.5;
+    const outerR = Math.hypot(imgW * 0.5, imgH * 0.5);
+    const cornerFade = bx.createRadialGradient(cx, cy, outerR * 0.34, cx, cy, outerR * 1.02);
+    cornerFade.addColorStop(0.0, "rgba(5, 8, 20, 0.0)");
+    cornerFade.addColorStop(0.55, "rgba(5, 8, 20, 0.14)");
+    cornerFade.addColorStop(0.85, "rgba(5, 8, 20, 0.62)");
+    cornerFade.addColorStop(1.0, "rgba(5, 8, 20, 0.96)");
+    bx.globalAlpha = 1;
+    bx.fillStyle = cornerFade;
+    bx.fillRect(imgX, imgY, imgW, imgH);
 
-    blobs.forEach(bl => {
-      smCtx.save();
-      smCtx.translate(bl.x, bl.y);
-      smCtx.scale(bl.rx, bl.ry);
-      const rg = smCtx.createRadialGradient(0, 0, 0.08, 0, 0, 1.0);
-      rg.addColorStop(0.0, `rgba(255,255,255,${bl.a})`);
-      rg.addColorStop(0.55, `rgba(255,255,255,${bl.a * 0.45})`);
-      rg.addColorStop(1.0, "rgba(255,255,255,0)");
-      smCtx.fillStyle = rg;
-      smCtx.beginPath();
-      smCtx.arc(0, 0, 1.0, 0, Math.PI * 2);
-      smCtx.fill();
-      smCtx.restore();
-    });
-
-    sCtx.save();
-    sCtx.globalCompositeOperation = "destination-in";
-    sCtx.drawImage(smokeMask, 0, 0);
-    sCtx.restore();
-
-    bx.save();
-    bx.globalAlpha = isMobile ? 0.58 : 0.66;
-    bx.drawImage(smokeCanvas, sx, sy);
     bx.restore();
   }
 
