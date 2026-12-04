@@ -871,7 +871,7 @@ main {
       <div class="wish">
         <article class="w"><b>Anónimo</b><p>Confía en ti mismo, eres más fuerte de lo que crees</p></article>
         <article class="w"><b>Anónimo</b><p>Grow up, step by step</p></article>
-        <article class="w"><b>Anónimo</b><p>No te compares con otros, estás bien correr más lento..</p></article>
+        <article class="w"><b>Anónimo</b><p>No te compares con otros, está bien correr más lento..</p></article>
         <article class="w"><b>Anónimo</b><p>¡Disfruta muchísimo tu día!</p></article>
       </div>
       <div class="acts">
@@ -988,7 +988,7 @@ main {
         <button class="btn go" data-act="fiesta">¡MÁS CONFETI DORADO! ✨</button>
         <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
       </div>
-      <div class="ft">HECHO CON MUCHO CARIÑO · GG, CHAMP! 🏆</div>
+      <div class="ft">HECHO CON MUCHO CARIÑO · GG, CHAMP!  Dev:Sergio 🏆</div>
     </div>
   </section>
 </main>
@@ -1012,50 +1012,88 @@ main {
   const STADIUM_IMG_SRC = "estadio_azteca.jpg";
   const STADIUM_AUDIO_SRC = "estadio_azteca.mp3";
 
-  /* FOTO DE FONDO DEL ESTADIO AZTECA EN APARTADO AMÉRICA */
+  /* FOTO DE FONDO DEL ESTADIO: EFECTO MANCHA / HUMO ENTRE LAS AURORAS (SIN MARCO CUADRADO) */
   const stadiumBgImg = new Image();
   let stadiumBgReady = false;
   stadiumBgImg.onload = () => { stadiumBgReady = true; };
   stadiumBgImg.onerror = () => { stadiumBgReady = false; };
   stadiumBgImg.src = STADIUM_IMG_SRC;
 
+  const smokeCanvas = document.createElement("canvas");
+  const sCtx = smokeCanvas.getContext("2d");
+  const smokeMask = document.createElement("canvas");
+  const smCtx = smokeMask.getContext("2d");
+
   function drawStadiumBackdrop() {
     if (currentScreen !== "america") return;
 
-    const imgW = W;
-    const imgH = H * 0.44;
-    const imgX = 0;
-    const imgY = H * 0.56;
+    const sw = isMobile ? Math.min(W * 1.15, 520) : Math.min(W * 0.96, 1100);
+    const sh = isMobile ? Math.min(H * 0.42, 340) : Math.min(H * 0.50, 440);
+    const sx = (W - sw) * 0.5;
+    const sy = isMobile ? H * 0.08 : H * 0.09;
 
-    bx.save();
+    const cw = Math.max(1, Math.round(sw));
+    const ch = Math.max(1, Math.round(sh));
+    if (smokeCanvas.width !== cw || smokeCanvas.height !== ch) {
+      smokeCanvas.width = cw;
+      smokeCanvas.height = ch;
+      smokeMask.width = cw;
+      smokeMask.height = ch;
+    }
+
+    sCtx.clearRect(0, 0, cw, ch);
     if (stadiumBgReady && stadiumBgImg.naturalWidth > 0) {
       const iw = stadiumBgImg.naturalWidth;
       const ih = stadiumBgImg.naturalHeight;
-      const scale = Math.max(imgW / iw, imgH / ih);
+      /* Escala para que se vea amplia y completa sin recortes duros */
+      const scale = Math.min(cw / iw, ch / ih) * (isMobile ? 1.12 : 1.18);
       const dw = iw * scale;
       const dh = ih * scale;
-      const dx = (imgW - dw) * 0.5;
-      const dy = imgY + (imgH - dh) * 0.45;
-      bx.globalAlpha = 0.52;
-      bx.drawImage(stadiumBgImg, dx, dy, dw, dh);
+      const dx = (cw - dw) * 0.5;
+      const dy = (ch - dh) * 0.48;
+      sCtx.drawImage(stadiumBgImg, dx, dy, dw, dh);
     } else {
-      const pitchGrad = bx.createLinearGradient(0, imgY, 0, H);
-      pitchGrad.addColorStop(0, "rgba(22, 50, 116, 0.25)");
-      pitchGrad.addColorStop(0.55, "rgba(20, 83, 45, 0.24)");
-      pitchGrad.addColorStop(1, "rgba(6, 12, 26, 0.58)");
-      bx.globalAlpha = 0.55;
-      bx.fillStyle = pitchGrad;
-      bx.fillRect(imgX, imgY, imgW, imgH);
+      const g = sCtx.createRadialGradient(cw * 0.5, ch * 0.5, 10, cw * 0.5, ch * 0.5, cw * 0.5);
+      g.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+      g.addColorStop(0.6, "rgba(22, 50, 116, 0.22)");
+      g.addColorStop(1, "rgba(5, 8, 20, 0)");
+      sCtx.fillStyle = g;
+      sCtx.fillRect(0, 0, cw, ch);
     }
 
-    const fadeGrad = bx.createLinearGradient(0, imgY, 0, H);
-    fadeGrad.addColorStop(0.0, "rgba(7, 13, 30, 0.96)");
-    fadeGrad.addColorStop(0.32, "rgba(7, 13, 30, 0.35)");
-    fadeGrad.addColorStop(0.75, "rgba(7, 13, 30, 0.30)");
-    fadeGrad.addColorStop(1.0, "rgba(4, 7, 17, 0.88)");
-    bx.globalAlpha = 1;
-    bx.fillStyle = fadeGrad;
-    bx.fillRect(imgX, imgY, imgW, imgH);
+    /* Máscara orgánica tipo mancha / nube de humo difuminada en todas las orillas */
+    smCtx.clearRect(0, 0, cw, ch);
+    const blobs = [
+      { x: cw * 0.50, y: ch * 0.50, rx: cw * 0.46, ry: ch * 0.42, a: 0.95 },
+      { x: cw * 0.24, y: ch * 0.44, rx: cw * 0.28, ry: ch * 0.34, a: 0.65 },
+      { x: cw * 0.76, y: ch * 0.46, rx: cw * 0.28, ry: ch * 0.34, a: 0.65 },
+      { x: cw * 0.38, y: ch * 0.26, rx: cw * 0.25, ry: ch * 0.24, a: 0.50 },
+      { x: cw * 0.62, y: ch * 0.72, rx: cw * 0.26, ry: ch * 0.24, a: 0.48 }
+    ];
+
+    blobs.forEach(bl => {
+      smCtx.save();
+      smCtx.translate(bl.x, bl.y);
+      smCtx.scale(bl.rx, bl.ry);
+      const rg = smCtx.createRadialGradient(0, 0, 0.08, 0, 0, 1.0);
+      rg.addColorStop(0.0, `rgba(255,255,255,${bl.a})`);
+      rg.addColorStop(0.55, `rgba(255,255,255,${bl.a * 0.45})`);
+      rg.addColorStop(1.0, "rgba(255,255,255,0)");
+      smCtx.fillStyle = rg;
+      smCtx.beginPath();
+      smCtx.arc(0, 0, 1.0, 0, Math.PI * 2);
+      smCtx.fill();
+      smCtx.restore();
+    });
+
+    sCtx.save();
+    sCtx.globalCompositeOperation = "destination-in";
+    sCtx.drawImage(smokeMask, 0, 0);
+    sCtx.restore();
+
+    bx.save();
+    bx.globalAlpha = isMobile ? 0.58 : 0.66;
+    bx.drawImage(smokeCanvas, sx, sy);
     bx.restore();
   }
 
