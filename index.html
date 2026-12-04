@@ -970,6 +970,13 @@ main {
   const $ = s => document.querySelector(s);
   const R = (a, b) => a + Math.random() * (b - a);
 
+  /* =========================================================================
+     CONFIGURACIÓN DE LA IMAGEN DEL ESCUDO DEL AMÉRICA
+     Pon tu archivo (ej. escudo_america.png o escudo_america.jpg) en la misma
+     carpeta que este HTML y cambia SHIELD_IMG_SRC si usas otro nombre.
+     ========================================================================= */
+  const SHIELD_IMG_SRC = "escudo_america.png";
+
   /* Movimiento y acercamiento progresivo: arranca lejos y en regalo ya está bien pegado */
   const CAM_STATE = {
     intro:    { ox:  0.00, oy: -0.28, zoom: 0.58, morph: 0 },
@@ -1041,75 +1048,80 @@ main {
   const fx = frontCanvas.getContext("2d", { alpha: true });
   let W, H, DPR, isMobile;
 
-  /* TEXTURA 1: PLANETA PRE-RENDERIZADO */
-  const planetSprite = document.createElement("canvas");
-  const pCtx = planetSprite.getContext("2d");
   const S_SIZE = 640;
-  planetSprite.width = S_SIZE;
-  planetSprite.height = S_SIZE;
 
-  function buildPlanetTexture() {
-    const cx = S_SIZE / 2;
-    const cy = S_SIZE / 2;
-    const r = S_SIZE * 0.36;
-    pCtx.clearRect(0, 0, S_SIZE, S_SIZE);
+  /* PLANETA 3D CON ILUMINACIÓN FIJA Y SUPERFICIE EN ROTACIÓN ESFÉRICA */
+  function draw3DPlanet(cx, cy, radius, rotPhase, alpha) {
+    if (alpha <= 0.01 || radius <= 2) return;
 
-    const atmo = pCtx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.32);
-    atmo.addColorStop(0, "rgba(56, 189, 248, 0.28)");
-    atmo.addColorStop(0.55, "rgba(168, 85, 247, 0.12)");
+    bx.save();
+    bx.globalAlpha = alpha;
+
+    /* Halo atmosférico exterior fijo */
+    const atmo = bx.createRadialGradient(cx, cy, radius * 0.86, cx, cy, radius * 1.34);
+    atmo.addColorStop(0, "rgba(56, 189, 248, 0.30)");
+    atmo.addColorStop(0.55, "rgba(168, 85, 247, 0.14)");
     atmo.addColorStop(1, "rgba(5, 8, 20, 0)");
-    pCtx.fillStyle = atmo;
-    pCtx.beginPath();
-    pCtx.arc(cx, cy, r * 1.32, 0, Math.PI * 2);
-    pCtx.fill();
+    bx.fillStyle = atmo;
+    bx.beginPath();
+    bx.arc(cx, cy, radius * 1.34, 0, Math.PI * 2);
+    bx.fill();
 
-    pCtx.save();
-    pCtx.beginPath();
-    pCtx.arc(cx, cy, r, 0, Math.PI * 2);
-    pCtx.clip();
+    /* Recorte circular de la esfera */
+    bx.save();
+    bx.beginPath();
+    bx.arc(cx, cy, radius, 0, Math.PI * 2);
+    bx.clip();
 
-    const grad = pCtx.createRadialGradient(
-      cx - r * 0.35, cy - r * 0.35, r * 0.08,
-      cx + r * 0.15, cy + r * 0.15, r * 1.05
+    /* Base esférica con luz arriba-izquierda */
+    const baseGrad = bx.createRadialGradient(
+      cx - radius * 0.38, cy - radius * 0.38, radius * 0.06,
+      cx + radius * 0.12, cy + radius * 0.12, radius * 1.08
     );
-    grad.addColorStop(0, "#2563eb");
-    grad.addColorStop(0.45, "#0f172a");
-    grad.addColorStop(0.92, "#050814");
-    pCtx.fillStyle = grad;
-    pCtx.fillRect(0, 0, S_SIZE, S_SIZE);
+    baseGrad.addColorStop(0, "#38bdf8");
+    baseGrad.addColorStop(0.35, "#1d4ed8");
+    baseGrad.addColorStop(0.75, "#0b1533");
+    baseGrad.addColorStop(1, "#040712");
+    bx.fillStyle = baseGrad;
+    bx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
+    /* Bandas/nubes que se deslizan en 3D (más estrechas en los bordes de la esfera) */
     const bands = [
-      { x: -0.15, y: -0.25, rx: 0.48, ry: 0.15, rot: -0.2, c: "rgba(56, 189, 248, 0.26)" },
-      { x:  0.18, y:  0.15, rx: 0.52, ry: 0.17, rot: -0.15, c: "rgba(168, 85, 247, 0.24)" },
-      { x: -0.10, y:  0.38, rx: 0.40, ry: 0.13, rot: -0.18, c: "rgba(255, 209, 102, 0.20)" },
-      { x:  0.22, y: -0.38, rx: 0.32, ry: 0.10, rot: -0.22, c: "rgba(125, 211, 252, 0.22)" }
+      { yOff: -0.34, h: 0.13, phaseOff: 0.0,  speed: 1.0,  color: "rgba(125, 211, 252, 0.24)" },
+      { yOff: -0.06, h: 0.16, phaseOff: 1.7,  speed: 1.25, color: "rgba(168, 85, 247, 0.22)" },
+      { yOff:  0.22, h: 0.14, phaseOff: 3.4,  speed: 0.9,  color: "rgba(56, 189, 248, 0.20)" },
+      { yOff:  0.46, h: 0.11, phaseOff: 4.8,  speed: 1.15, color: "rgba(255, 209, 102, 0.15)" }
     ];
+
     bands.forEach(b => {
-      pCtx.fillStyle = b.c;
-      pCtx.beginPath();
-      pCtx.ellipse(cx + b.x * r, cy + b.y * r, r * b.rx, r * b.ry, b.rot, 0, Math.PI * 2);
-      pCtx.fill();
+      const by = cy + b.yOff * radius;
+      const latFactor = Math.sqrt(Math.max(0.15, 1 - Math.pow(b.yOff, 2)));
+      const spanX = radius * 0.72 * latFactor;
+      const shift = Math.sin(rotPhase * b.speed + b.phaseOff) * radius * 0.38 * latFactor;
+
+      bx.fillStyle = b.color;
+      bx.beginPath();
+      bx.ellipse(cx + shift, by, spanX, radius * b.h * 0.55, -0.14, 0, Math.PI * 2);
+      bx.fill();
     });
 
-    const shadow = pCtx.createRadialGradient(
-      cx + r * 0.42, cy + r * 0.42, r * 0.18,
-      cx, cy, r
+    /* Sombra profunda fija en el lado opuesto a la luz + brillo especular */
+    const shadowGrad = bx.createRadialGradient(
+      cx - radius * 0.35, cy - radius * 0.35, radius * 0.25,
+      cx + radius * 0.25, cy + radius * 0.25, radius * 1.15
     );
-    shadow.addColorStop(0, "rgba(0,0,0,0)");
-    shadow.addColorStop(1, "rgba(2,4,12,0.75)");
-    pCtx.fillStyle = shadow;
-    pCtx.fillRect(0, 0, S_SIZE, S_SIZE);
-    pCtx.restore();
+    shadowGrad.addColorStop(0, "rgba(255, 255, 255, 0.06)");
+    shadowGrad.addColorStop(0.55, "rgba(4, 8, 20, 0.18)");
+    shadowGrad.addColorStop(0.85, "rgba(2, 4, 12, 0.65)");
+    shadowGrad.addColorStop(1, "rgba(1, 2, 8, 0.92)");
+    bx.fillStyle = shadowGrad;
+    bx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-    pCtx.strokeStyle = "rgba(125, 211, 252, 0.35)";
-    pCtx.lineWidth = 2;
-    pCtx.beginPath();
-    pCtx.arc(cx, cy, r, 0, Math.PI * 2);
-    pCtx.stroke();
+    bx.restore();
+    bx.restore();
   }
-  buildPlanetTexture();
 
-  /* TEXTURA 2: ESCUDO CIRCULAR DEL AMÉRICA CON DIFUMINACIÓN EN LOS BORDES */
+  /* ESCUDO DEL AMÉRICA DESDE TU IMAGEN (CON RECORTE CIRCULAR Y DIFUMINADO) */
   const americaSprite = document.createElement("canvas");
   const aCtx = americaSprite.getContext("2d");
   americaSprite.width = S_SIZE;
@@ -1120,107 +1132,34 @@ main {
   maskCanvas.width = S_SIZE;
   maskCanvas.height = S_SIZE;
 
-  function buildAmericaShieldTexture() {
+  function renderShieldFromImage(imgEl) {
     const cx = S_SIZE / 2;
     const cy = S_SIZE / 2;
-    const R_OUT = S_SIZE * 0.38;
+    const R_OUT = S_SIZE * 0.39;
+
     aCtx.clearRect(0, 0, S_SIZE, S_SIZE);
-
-    aCtx.save();
-    aCtx.translate(cx, cy);
-
-    aCtx.fillStyle = "#0b1e59";
-    aCtx.beginPath();
-    aCtx.arc(0, 0, R_OUT * 0.99, 0, Math.PI * 2);
-    aCtx.fill();
-
-    const yellowGrad = aCtx.createRadialGradient(-R_OUT * 0.2, -R_OUT * 0.2, R_OUT * 0.08, 0, 0, R_OUT * 0.92);
-    yellowGrad.addColorStop(0, "#e6cb19");
-    yellowGrad.addColorStop(0.75, "#d4b60c");
-    yellowGrad.addColorStop(1, "#b89906");
-    aCtx.fillStyle = yellowGrad;
-    aCtx.beginPath();
-    aCtx.arc(0, 0, R_OUT * 0.90, 0, Math.PI * 2);
-    aCtx.fill();
-
     aCtx.save();
     aCtx.beginPath();
-    aCtx.arc(0, 0, R_OUT * 0.90, 0, Math.PI * 2);
+    aCtx.arc(cx, cy, R_OUT * 0.98, 0, Math.PI * 2);
     aCtx.clip();
 
-    aCtx.strokeStyle = "#0b1e59";
-    aCtx.lineWidth = Math.max(4, R_OUT * 0.036);
-    aCtx.lineCap = "round";
-    aCtx.lineJoin = "round";
-
-    const hexR = R_OUT * 0.44;
-    aCtx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI / 3) * i - Math.PI / 2;
-      const vx = Math.cos(ang) * hexR;
-      const vy = Math.sin(ang) * hexR;
-      if (i === 0) aCtx.moveTo(vx, vy);
-      else aCtx.lineTo(vx, vy);
-    }
-    aCtx.closePath();
-    aCtx.stroke();
-
-    for (let i = 0; i < 6; i++) {
-      const ang = (Math.PI / 3) * i - Math.PI / 2;
-      aCtx.beginPath();
-      aCtx.moveTo(Math.cos(ang) * hexR, Math.sin(ang) * hexR);
-      aCtx.lineTo(Math.cos(ang) * R_OUT * 0.92, Math.sin(ang) * R_OUT * 0.92);
-      aCtx.stroke();
-    }
-
-    aCtx.fillStyle = "#0b1e59";
-    aCtx.beginPath();
-    aCtx.moveTo(-R_OUT * 0.24, -R_OUT * 0.64);
-    aCtx.lineTo( R_OUT * 0.08, -R_OUT * 0.66);
-    aCtx.lineTo( R_OUT * 0.16, -R_OUT * 0.52);
-    aCtx.lineTo( R_OUT * 0.04, -R_OUT * 0.34);
-    aCtx.lineTo( R_OUT * 0.14, -R_OUT * 0.22);
-    aCtx.lineTo( R_OUT * 0.02, -R_OUT * 0.12);
-    aCtx.lineTo(-R_OUT * 0.03, -R_OUT * 0.02);
-    aCtx.lineTo( R_OUT * 0.07,  R_OUT * 0.04);
-    aCtx.lineTo( R_OUT * 0.22,  R_OUT * 0.12);
-    aCtx.lineTo( R_OUT * 0.19,  R_OUT * 0.32);
-    aCtx.lineTo( R_OUT * 0.07,  R_OUT * 0.54);
-    aCtx.lineTo(-R_OUT * 0.02,  R_OUT * 0.72);
-    aCtx.lineTo(-R_OUT * 0.06,  R_OUT * 0.52);
-    aCtx.lineTo(-R_OUT * 0.09,  R_OUT * 0.24);
-    aCtx.lineTo(-R_OUT * 0.03,  R_OUT * 0.08);
-    aCtx.lineTo(-R_OUT * 0.14, -R_OUT * 0.16);
-    aCtx.lineTo(-R_OUT * 0.26, -R_OUT * 0.38);
-    aCtx.closePath();
-    aCtx.fill();
-
-    function drawCrestLetter(text, xPos, yPos) {
-      aCtx.font = `900 ${Math.round(R_OUT * 0.66)}px "Arial Black", Impact, sans-serif`;
-      aCtx.textAlign = "center";
-      aCtx.textBaseline = "middle";
-      aCtx.lineJoin = "round";
-      aCtx.strokeStyle = "#0b1e59";
-      aCtx.lineWidth = Math.max(7, R_OUT * 0.065);
-      aCtx.strokeText(text, xPos, yPos);
-      aCtx.fillStyle = "#c8201d";
-      aCtx.fillText(text, xPos, yPos);
-    }
-
-    drawCrestLetter("C", -R_OUT * 0.45, R_OUT * 0.04);
-    drawCrestLetter("A",  R_OUT * 0.45, R_OUT * 0.04);
-
-    aCtx.restore();
+    const iw = imgEl.naturalWidth || imgEl.width || S_SIZE;
+    const ih = imgEl.naturalHeight || imgEl.height || S_SIZE;
+    const drawSize = R_OUT * 2.02;
+    const scale = Math.max(drawSize / iw, drawSize / ih);
+    const sw = iw * scale;
+    const sh = ih * scale;
+    aCtx.drawImage(imgEl, cx - sw / 2, cy - sh / 2, sw, sh);
     aCtx.restore();
 
     mCtx.clearRect(0, 0, S_SIZE, S_SIZE);
-    const fadeGrad = mCtx.createRadialGradient(cx, cy, R_OUT * 0.64, cx, cy, R_OUT * 1.05);
+    const fadeGrad = mCtx.createRadialGradient(cx, cy, R_OUT * 0.72, cx, cy, R_OUT * 1.02);
     fadeGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
-    fadeGrad.addColorStop(0.75, "rgba(255, 255, 255, 0.72)");
+    fadeGrad.addColorStop(0.76, "rgba(255, 255, 255, 0.78)");
     fadeGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
     mCtx.fillStyle = fadeGrad;
     mCtx.beginPath();
-    mCtx.arc(cx, cy, R_OUT * 1.05, 0, Math.PI * 2);
+    mCtx.arc(cx, cy, R_OUT * 1.02, 0, Math.PI * 2);
     mCtx.fill();
 
     aCtx.save();
@@ -1228,7 +1167,39 @@ main {
     aCtx.drawImage(maskCanvas, 0, 0);
     aCtx.restore();
   }
-  buildAmericaShieldTexture();
+
+  function renderShieldFallback() {
+    const cx = S_SIZE / 2;
+    const cy = S_SIZE / 2;
+    const R_OUT = S_SIZE * 0.39;
+    aCtx.clearRect(0, 0, S_SIZE, S_SIZE);
+    const g = aCtx.createRadialGradient(cx, cy, R_OUT * 0.1, cx, cy, R_OUT);
+    g.addColorStop(0, "#facc15");
+    g.addColorStop(0.82, "#ca8a04");
+    g.addColorStop(1, "rgba(11, 25, 60, 0)");
+    aCtx.fillStyle = g;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, R_OUT, 0, Math.PI * 2);
+    aCtx.fill();
+
+    aCtx.strokeStyle = "#0b1e59";
+    aCtx.lineWidth = 10;
+    aCtx.beginPath();
+    aCtx.arc(cx, cy, R_OUT * 0.9, 0, Math.PI * 2);
+    aCtx.stroke();
+
+    aCtx.font = `900 ${Math.round(R_OUT * 0.55)}px "Orbitron", sans-serif`;
+    aCtx.textAlign = "center";
+    aCtx.textBaseline = "middle";
+    aCtx.fillStyle = "#0b1e59";
+    aCtx.fillText("CA", cx, cy);
+  }
+
+  renderShieldFallback();
+  const shieldImg = new Image();
+  shieldImg.onload = () => renderShieldFromImage(shieldImg);
+  shieldImg.onerror = () => renderShieldFallback();
+  shieldImg.src = SHIELD_IMG_SRC;
 
   function resize() {
     DPR = Math.min(devicePixelRatio || 1, 2);
@@ -1377,7 +1348,7 @@ main {
     cam.zoom += (target.zoom - cam.zoom) * 0.08;
     cam.morph += (target.morph - cam.morph) * 0.08;
     warpBoost = Math.max(0, warpBoost - 0.028);
-    bodyAngle += (0.002 + warpBoost * 0.015) * (1 - cam.morph * 0.85);
+    bodyAngle += (0.012 + warpBoost * 0.045) * (1 - cam.morph * 0.85);
 
     drawAuroras();
 
@@ -1420,16 +1391,11 @@ main {
     const py = (isMobile ? H * 0.48 : H * 0.50) + cam.oy * H * (isMobile ? 0.45 : 0.34);
 
     const planetAlpha = Math.max(0, 1 - cam.morph * 1.15);
-    const shieldAlpha = Math.min(1, cam.morph * 1.15) * 0.92;
+    const shieldAlpha = Math.min(1, cam.morph * 1.15) * 0.94;
 
     if (planetAlpha > 0.01) {
-      bx.save();
-      bx.translate(px, py);
-      bx.rotate(bodyAngle);
-      bx.scale(1 - cam.morph * 0.15, 1 - cam.morph * 0.15);
-      bx.globalAlpha = planetAlpha;
-      bx.drawImage(planetSprite, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
-      bx.restore();
+      const planetRadius = (baseSize * 0.36) * (1 - cam.morph * 0.15);
+      draw3DPlanet(px, py, planetRadius, bodyAngle, planetAlpha);
     }
 
     if (shieldAlpha > 0.01) {
