@@ -43,7 +43,7 @@ body {
   transition: background 0.6s ease;
 }
 body.ca-bg {
-  background: radial-gradient(circle at 50% 24%, rgba(18, 42, 98, 0.52) 0%, rgba(7, 13, 30, 0.72) 60%, #040711 100%);
+  background: radial-gradient(circle at 50% 24%, rgba(18, 42, 98, 0.42) 0%, rgba(7, 13, 30, 0.65) 65%, #040711 100%);
 }
 
 .f, .btn, .eb, .ti, .brand {
@@ -83,12 +83,20 @@ main {
   padding: 14px 0 64px;
 }
 
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
 .brand {
   color: var(--gold);
   font-size: clamp(0.58rem, 2.1vw, 0.72rem);
   letter-spacing: clamp(1.4px, 0.6vw, 3px);
   text-align: center;
-  margin-bottom: 14px;
   text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
   animation: brandGlow 3.6s ease-in-out infinite;
 }
@@ -96,6 +104,22 @@ main {
   0%, 100% { transform: translateY(0); text-shadow: 0 0 14px rgba(255, 209, 102, 0.35); }
   50% { transform: translateY(-2px); text-shadow: 0 0 24px rgba(255, 209, 102, 0.7); }
 }
+
+.audio-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--gold-bright);
+  font: 700 0.58rem 'Orbitron', sans-serif;
+  letter-spacing: 0.7px;
+  cursor: pointer;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+.audio-pill:active { transform: scale(0.96); }
 
 /* TRANSICIONES DE PANTALLA */
 .scr { display: none; }
@@ -588,18 +612,18 @@ main {
   margin-top: 6px;
 }
 
-/* APARTADO AISLADO TEMÁTICA AMÉRICA (TRANSPARENTE PARA QUE SE VEA EL ESCUDO) */
+/* APARTADO AISLADO TEMÁTICA AMÉRICA (TRANSPARENTE PARA QUE SE VEA EL ESCUDO Y EL ESTADIO) */
 .ca-card {
-  background: linear-gradient(165deg, rgba(10, 24, 62, 0.34), rgba(5, 11, 26, 0.42));
+  background: linear-gradient(165deg, rgba(10, 24, 62, 0.28), rgba(5, 11, 26, 0.36));
   border-color: rgba(247, 208, 70, 0.45);
   box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(247, 208, 70, 0.22);
-  backdrop-filter: blur(2px);
+  backdrop-filter: blur(1.5px);
 }
 .ca-card::after {
   background: linear-gradient(135deg, rgba(247, 208, 70, 0.35), transparent 50%, rgba(22, 50, 116, 0.3));
 }
 .ca-card.focus-shield {
-  background: rgba(5, 11, 26, 0.10);
+  background: rgba(5, 11, 26, 0.08);
   backdrop-filter: none;
   border-color: rgba(247, 208, 70, 0.25);
 }
@@ -675,7 +699,7 @@ main {
   border: 1px solid rgba(247, 208, 70, 0.32);
   border-radius: 14px;
   padding: 10px 12px;
-  background: rgba(10, 24, 62, 0.58);
+  background: rgba(10, 24, 62, 0.56);
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -785,11 +809,17 @@ main {
 </style>
 </head>
 <body>
+<!-- Audio de CASE 143 - Stray Kids: coloca tu archivo "case143.mp3" en la misma carpeta -->
+<audio id="bgm-case143" src="case143.mp3" loop preload="auto"></audio>
+
 <div class="warp-overlay" id="warp"></div>
 <canvas id="back-canvas" class="layer-canvas"></canvas>
 
 <main>
-  <div class="brand">✦ PLAYER ONE // BIRTHDAY EDITION ✦</div>
+  <div class="top-bar">
+    <div class="brand">✦ PLAYER ONE // BIRTHDAY EDITION ✦</div>
+    <button class="audio-pill" id="btn-audio" type="button">🔊 AUDIO: ON</button>
+  </div>
 
   <section class="scr on" id="intro">
     <div class="card intro">
@@ -865,11 +895,12 @@ main {
         <span class="ca-flag gold"></span>
         <span class="ca-flag red"></span>
       </div>
-      <p class="su ca-hide-on-zoom">Escudo difuminado, fondo azulcrema opaco y frases de leyendas.</p>
+      <p class="su ca-hide-on-zoom">Escudo difuminado, fondo azulcrema con vista del estadio y frases de leyendas.</p>
 
       <div class="ca-zoom-bar">
         <button class="btn ca-cream" id="btn-ca-zoom" type="button">🔍 ZOOM AL ESCUDO</button>
         <button class="btn ca-btn" id="btn-ca-reset" type="button">🛡️ VER FRASES</button>
+        <button class="btn ca-btn" id="btn-ca-roar" type="button">📣 ¡GOL / GRITO AZTECA!</button>
       </div>
 
       <div class="ca-grid ca-hide-on-zoom" id="ca-grid">
@@ -971,18 +1002,282 @@ main {
   const R = (a, b) => a + Math.random() * (b - a);
 
   /* =========================================================================
-     CONFIGURACIÓN DE LA IMAGEN DEL ESCUDO DEL AMÉRICA
-     Pon tu archivo (ej. escudo_america.png o escudo_america.jpg) en la misma
-     carpeta que este HTML y cambia SHIELD_IMG_SRC si usas otro nombre.
+     CONFIGURACIÓN DE ARCHIVOS LOCALES (ponlos junto a este HTML)
+     - SHIELD_IMG_SRC: imagen del escudo del América
+     - STADIUM_IMG_SRC: foto del Estadio Azteca para el fondo de América
+     - STADIUM_AUDIO_SRC: tu audio de estadio/porras/gol (ej. "estadio_azteca.mp3")
+     - case143.mp3: música de Stray Kids al entrar
      ========================================================================= */
   const SHIELD_IMG_SRC = "escudo_america.png";
+  const STADIUM_IMG_SRC = "estadio_azteca.jpg";
+  const STADIUM_AUDIO_SRC = "estadio_azteca.mp3";
 
-  /* Movimiento y acercamiento progresivo: arranca lejos y en regalo ya está bien pegado */
+  /* FOTO DE FONDO DEL ESTADIO AZTECA: NÍTIDA AL CENTRO, SOLO ESQUINAS DIFUMINADAS */
+  const stadiumBgImg = new Image();
+  let stadiumBgReady = false;
+  stadiumBgImg.onload = () => { stadiumBgReady = true; };
+  stadiumBgImg.onerror = () => { stadiumBgReady = false; };
+  stadiumBgImg.src = STADIUM_IMG_SRC;
+
+  function drawStadiumBackdrop() {
+    if (currentScreen !== "america") return;
+
+    const imgW = isMobile ? W * 0.96 : W * 0.86;
+    const imgH = isMobile ? H * 0.34 : H * 0.44;
+    const imgX = (W - imgW) * 0.5;
+    const imgY = isMobile ? H * 0.14 : H * 0.15;
+
+    bx.save();
+    bx.beginPath();
+    bx.roundRect(imgX, imgY, imgW, imgH, isMobile ? 28 : 42);
+    bx.clip();
+
+    if (stadiumBgReady && stadiumBgImg.naturalWidth > 0) {
+      const iw = stadiumBgImg.naturalWidth;
+      const ih = stadiumBgImg.naturalHeight;
+      const scale = Math.max(imgW / iw, imgH / ih);
+      const dw = iw * scale;
+      const dh = ih * scale;
+      const dx = imgX + (imgW - dw) * 0.5;
+      const dy = imgY + (imgH - dh) * 0.5;
+      bx.globalAlpha = isMobile ? 0.52 : 0.62;
+      bx.drawImage(stadiumBgImg, dx, dy, dw, dh);
+    } else {
+      const pitchGrad = bx.createLinearGradient(0, imgY, 0, imgY + imgH);
+      pitchGrad.addColorStop(0, "rgba(22, 50, 116, 0.28)");
+      pitchGrad.addColorStop(0.55, "rgba(20, 83, 45, 0.25)");
+      pitchGrad.addColorStop(1, "rgba(6, 12, 26, 0.52)");
+      bx.globalAlpha = 0.55;
+      bx.fillStyle = pitchGrad;
+      bx.fillRect(imgX, imgY, imgW, imgH);
+    }
+
+    /* Solo esquinas y bordes difuminados hacia el fondo, dejando el centro claro */
+    const cx = imgX + imgW * 0.5;
+    const cy = imgY + imgH * 0.5;
+    const outerR = Math.hypot(imgW * 0.5, imgH * 0.5);
+    const cornerFade = bx.createRadialGradient(cx, cy, outerR * 0.34, cx, cy, outerR * 1.02);
+    cornerFade.addColorStop(0.0, "rgba(5, 8, 20, 0.0)");
+    cornerFade.addColorStop(0.55, "rgba(5, 8, 20, 0.14)");
+    cornerFade.addColorStop(0.85, "rgba(5, 8, 20, 0.62)");
+    cornerFade.addColorStop(1.0, "rgba(5, 8, 20, 0.96)");
+    bx.globalAlpha = 1;
+    bx.fillStyle = cornerFade;
+    bx.fillRect(imgX, imgY, imgW, imgH);
+
+    bx.restore();
+  }
+
+  /* SISTEMA DE AUDIO: CASE 143 + TU AUDIO DE ESTADIO (CON RESPALDO SINTÉTICO) */
+  const bgmEl = $("#bgm-case143");
+  const stadiumAudio = new Audio(STADIUM_AUDIO_SRC);
+  stadiumAudio.loop = true;
+  stadiumAudio.preload = "auto";
+  stadiumAudio.volume = 0.85;
+  let customStadiumAvailable = false;
+
+  stadiumAudio.addEventListener("canplaythrough", () => {
+    customStadiumAvailable = true;
+  });
+  stadiumAudio.addEventListener("error", () => {
+    customStadiumAvailable = false;
+  });
+
+  const audioBtn = $("#btn-audio");
+  let audioMuted = false;
+  let audioCtx = null;
+  let stadiumGain = null;
+  let stadiumTimer = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+  }
+
+  function startSynthStadiumFallback() {
+    if (audioMuted) return;
+    ensureAudioCtx();
+    if (!audioCtx) return;
+
+    if (!stadiumGain) {
+      const bufLen = audioCtx.sampleRate * 3;
+      const noiseBuf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < bufLen; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99765 * b0 + white * 0.099046;
+        b1 = 0.96300 * b1 + white * 0.2965164;
+        b2 = 0.57000 * b2 + white * 1.0526913;
+        data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.16;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = noiseBuf;
+      src.loop = true;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.value = 540;
+      bandpass.Q.value = 0.55;
+
+      const lfo = audioCtx.createOscillator();
+      lfo.type = "sine";
+      lfo.frequency.value = 0.28;
+      const lfoGain = audioCtx.createGain();
+      lfoGain.gain.value = 180;
+      lfo.connect(lfoGain);
+      lfoGain.connect(bandpass.frequency);
+
+      stadiumGain = audioCtx.createGain();
+      stadiumGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+
+      src.connect(bandpass);
+      bandpass.connect(stadiumGain);
+      stadiumGain.connect(audioCtx.destination);
+
+      src.start();
+      lfo.start();
+    }
+
+    const now = audioCtx.currentTime;
+    stadiumGain.gain.cancelScheduledValues(now);
+    stadiumGain.gain.setTargetAtTime(0.32, now, 0.35);
+
+    if (!stadiumTimer) {
+      stadiumTimer = setInterval(() => {
+        if (currentScreen !== "america" || audioMuted || customStadiumAvailable) return;
+        triggerStadiumCheer(Math.random() < 0.35 ? 1.0 : 0.55);
+      }, 3600);
+    }
+  }
+
+  function stopSynthStadiumFallback() {
+    if (stadiumTimer) {
+      clearInterval(stadiumTimer);
+      stadiumTimer = null;
+    }
+    if (stadiumGain && audioCtx) {
+      const now = audioCtx.currentTime;
+      stadiumGain.gain.cancelScheduledValues(now);
+      stadiumGain.gain.setTargetAtTime(0.0001, now, 0.25);
+    }
+  }
+
+  function startStadiumAmbience() {
+    if (audioMuted) return;
+    stadiumAudio.play()
+      .then(() => {
+        customStadiumAvailable = true;
+        stopSynthStadiumFallback();
+      })
+      .catch(() => {
+        startSynthStadiumFallback();
+      });
+  }
+
+  function stopStadiumAmbience() {
+    stadiumAudio.pause();
+    stopSynthStadiumFallback();
+  }
+
+  function triggerStadiumCheer(intensity = 1.0) {
+    if (audioMuted) return;
+    ensureAudioCtx();
+    if (!audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const dur = 2.2;
+    const len = Math.floor(audioCtx.sampleRate * dur);
+    const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) {
+      ch[i] = (Math.random() * 2 - 1);
+    }
+
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(680, now);
+    filter.frequency.exponentialRampToValueAtTime(1120, now + 0.35);
+    filter.frequency.exponentialRampToValueAtTime(520, now + dur);
+    filter.Q.value = 0.7;
+
+    const env = audioCtx.createGain();
+    const peak = Math.min(0.45, 0.26 * intensity);
+    env.gain.setValueAtTime(0.001, now);
+    env.gain.linearRampToValueAtTime(peak, now + 0.22);
+    env.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    noise.connect(filter);
+    filter.connect(env);
+    env.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + dur);
+  }
+
+  function syncAudioForScreen(screenId) {
+    if (audioMuted) {
+      bgmEl.pause();
+      stopStadiumAmbience();
+      return;
+    }
+
+    if (screenId === "america") {
+      bgmEl.volume = 0.04;
+      bgmEl.play().catch(() => {});
+      startStadiumAmbience();
+    } else {
+      stopStadiumAmbience();
+      bgmEl.volume = 0.35;
+      bgmEl.play().catch(() => {});
+    }
+  }
+
+  function unlockAudioOnce() {
+    ensureAudioCtx();
+    if (!audioMuted) {
+      syncAudioForScreen(currentScreen);
+    }
+  }
+
+  addEventListener("pointerdown", unlockAudioOnce, { once: true });
+  addEventListener("keydown", unlockAudioOnce, { once: true });
+
+  audioBtn.addEventListener("click", e => {
+    e.stopPropagation();
+    audioMuted = !audioMuted;
+    audioBtn.textContent = audioMuted ? "🔇 AUDIO: OFF" : "🔊 AUDIO: ON";
+    if (!audioMuted) {
+      ensureAudioCtx();
+      syncAudioForScreen(currentScreen);
+      toast("Audio activado 🎵");
+    } else {
+      bgmEl.pause();
+      stopStadiumAmbience();
+      toast("Audio silenciado");
+    }
+  });
+
+  $("#btn-ca-roar").addEventListener("click", () => {
+    triggerStadiumCheer(1.2);
+    burstGold(innerWidth * 0.5, innerHeight * 0.3, isMobile ? 30 : 55);
+    toast("¡Ruge el Estadio Azteca! 🦅⚽");
+  });
+
+  /* Movimiento y acercamiento progresivo */
   const CAM_STATE = {
     intro:    { ox:  0.00, oy: -0.28, zoom: 0.58, morph: 0 },
     carta:    { ox:  0.48, oy: -0.10, zoom: 1.05, morph: 0 },
     memorias: { ox: -0.48, oy:  0.14, zoom: 1.48, morph: 0 },
-    america:  { ox:  0.00, oy: -0.06, zoom: 1.18, morph: 1 },
+    america:  { ox:  0.00, oy: -0.14, zoom: 1.04, morph: 1 },
     regalo:   { ox:  0.18, oy:  0.22, zoom: 2.25, morph: 0 }
   };
 
@@ -1009,10 +1304,14 @@ main {
     currentScreen = id;
     setShieldFocusMode(false);
     document.body.classList.toggle("ca-bg", id === "america");
+    syncAudioForScreen(id);
 
     if (id === "america") {
       beasts = [];
       comets = [];
+      if (!customStadiumAvailable) {
+        setTimeout(() => triggerStadiumCheer(0.95), 240);
+      }
     }
 
     target = { ...(CAM_STATE[id] || CAM_STATE.intro) };
@@ -1030,6 +1329,7 @@ main {
     setTimeout(() => {
       if (current) current.classList.remove("leaving");
       next.classList.add("on");
+      syncAudioForScreen(currentScreen);
       burstGold(innerWidth * 0.5, innerHeight * 0.25, isMobile ? 35 : 65);
       if (id !== "america") {
         spawnBeast(true);
@@ -1057,7 +1357,6 @@ main {
     bx.save();
     bx.globalAlpha = alpha;
 
-    /* Halo atmosférico exterior fijo */
     const atmo = bx.createRadialGradient(cx, cy, radius * 0.86, cx, cy, radius * 1.34);
     atmo.addColorStop(0, "rgba(56, 189, 248, 0.30)");
     atmo.addColorStop(0.55, "rgba(168, 85, 247, 0.14)");
@@ -1067,13 +1366,11 @@ main {
     bx.arc(cx, cy, radius * 1.34, 0, Math.PI * 2);
     bx.fill();
 
-    /* Recorte circular de la esfera */
     bx.save();
     bx.beginPath();
     bx.arc(cx, cy, radius, 0, Math.PI * 2);
     bx.clip();
 
-    /* Base esférica con luz arriba-izquierda */
     const baseGrad = bx.createRadialGradient(
       cx - radius * 0.38, cy - radius * 0.38, radius * 0.06,
       cx + radius * 0.12, cy + radius * 0.12, radius * 1.08
@@ -1085,7 +1382,6 @@ main {
     bx.fillStyle = baseGrad;
     bx.fillRect(cx - radius, cy - radius, radius * 2, radius * 2);
 
-    /* Bandas/nubes que se deslizan en 3D (más estrechas en los bordes de la esfera) */
     const bands = [
       { yOff: -0.34, h: 0.13, phaseOff: 0.0,  speed: 1.0,  color: "rgba(125, 211, 252, 0.24)" },
       { yOff: -0.06, h: 0.16, phaseOff: 1.7,  speed: 1.25, color: "rgba(168, 85, 247, 0.22)" },
@@ -1105,7 +1401,6 @@ main {
       bx.fill();
     });
 
-    /* Sombra profunda fija en el lado opuesto a la luz + brillo especular */
     const shadowGrad = bx.createRadialGradient(
       cx - radius * 0.35, cy - radius * 0.35, radius * 0.25,
       cx + radius * 0.25, cy + radius * 0.25, radius * 1.15
@@ -1351,6 +1646,7 @@ main {
     bodyAngle += (0.012 + warpBoost * 0.045) * (1 - cam.morph * 0.85);
 
     drawAuroras();
+    drawStadiumBackdrop();
 
     const centerX = W * 0.5;
     const centerY = H * 0.45;
@@ -1773,6 +2069,7 @@ main {
     setShieldFocusMode(true);
     target = { ox: 0.0, oy: -0.04, zoom: 1.85, morph: 1 };
     warpBoost = 1.1;
+    if (!customStadiumAvailable) triggerStadiumCheer(1.0);
     burstGold(innerWidth * 0.5, innerHeight * 0.35, isMobile ? 26 : 50);
     toast("¡Zoom fuerte al escudo! 🦅");
   });
