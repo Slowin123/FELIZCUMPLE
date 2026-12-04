@@ -839,10 +839,10 @@ main {
       <div class="dv"></div>
       <h3 class="sh">✦ MENSAJES DE TU EQUIPO ✦</h3>
       <div class="wish">
-        <article class="w"><b>NOMBRE 1</b><p>Escribe aquí su felicitación. ¡Que tengas un día increíble!</p></article>
-        <article class="w"><b>NOMBRE 2</b><p>Escribe aquí su felicitación. ¡Disfruta muchísimo tu día!</p></article>
-        <article class="w"><b>NOMBRE 3</b><p>Escribe aquí su felicitación. ¡Que todos tus sueños se cumplan!</p></article>
-        <article class="w"><b>NOMBRE 4</b><p>Escribe aquí otra felicitación.</p></article>
+        <article class="w"><b>Anonimo 1</b><p>Confía en ti mismo, eres más fuerte de lo que crees</p></article>
+        <article class="w"><b>Anonimo</b><p>Grow up, step by step</p></article>
+        <article class="w"><b>Anonimo</b><p>No te compares con otros, estás bien correr más lento..</p></article>
+        <article class="w"><b>Anonimo</b><p>¡Disfruta muchísimo tu día!</p></article>
       </div>
       <div class="acts">
         <button class="btn ca-btn" data-go="america">ZONA AZULCREMA 🦅</button>
@@ -970,16 +970,16 @@ main {
   const $ = s => document.querySelector(s);
   const R = (a, b) => a + Math.random() * (b - a);
 
-  /* Zoom pronunciado en cada pestaña para que se note clarito en teléfono */
+  /* Movimiento y acercamiento progresivo: arranca lejos y en regalo ya está bien pegado */
   const CAM_STATE = {
-    intro:    { ox:  0.00, oy: -0.06, zoom: 0.78, morph: 0 },
-    carta:    { ox:  0.22, oy: -0.08, zoom: 1.15, morph: 0 },
-    memorias: { ox: -0.22, oy: -0.08, zoom: 1.42, morph: 0 },
-    america:  { ox:  0.00, oy: -0.10, zoom: 1.14, morph: 1 },
-    regalo:   { ox:  0.20, oy: -0.06, zoom: 1.72, morph: 0 }
+    intro:    { ox:  0.00, oy: -0.28, zoom: 0.58, morph: 0 },
+    carta:    { ox:  0.48, oy: -0.10, zoom: 1.05, morph: 0 },
+    memorias: { ox: -0.48, oy:  0.14, zoom: 1.48, morph: 0 },
+    america:  { ox:  0.00, oy: -0.06, zoom: 1.18, morph: 1 },
+    regalo:   { ox:  0.18, oy:  0.22, zoom: 2.25, morph: 0 }
   };
 
-  let cam = { ox: 0.00, oy: -0.06, zoom: 0.78, morph: 0 };
+  let cam = { ox: 0.00, oy: -0.28, zoom: 0.58, morph: 0 };
   let target = { ...CAM_STATE.intro };
   let currentScreen = "intro";
   let warpBoost = 0;
@@ -1009,7 +1009,7 @@ main {
     }
 
     target = { ...(CAM_STATE[id] || CAM_STATE.intro) };
-    warpBoost = 1.2;
+    warpBoost = 1.3;
     warpEl.classList.toggle("ca-mode", id === "america");
     warpEl.classList.add("active");
 
@@ -1372,10 +1372,10 @@ main {
   let bodyAngle = 0;
 
   function drawWorld() {
-    cam.ox += (target.ox - cam.ox) * 0.065;
-    cam.oy += (target.oy - cam.oy) * 0.065;
-    cam.zoom += (target.zoom - cam.zoom) * 0.065;
-    cam.morph += (target.morph - cam.morph) * 0.065;
+    cam.ox += (target.ox - cam.ox) * 0.08;
+    cam.oy += (target.oy - cam.oy) * 0.08;
+    cam.zoom += (target.zoom - cam.zoom) * 0.08;
+    cam.morph += (target.morph - cam.morph) * 0.08;
     warpBoost = Math.max(0, warpBoost - 0.028);
     bodyAngle += (0.002 + warpBoost * 0.015) * (1 - cam.morph * 0.85);
 
@@ -1389,8 +1389,8 @@ main {
       const st = stars[i];
       st.twinkle += 0.04;
       st.z -= (0.0018 + warpBoost * 0.016) * (0.4 + st.z);
-      st.x -= (target.ox - cam.ox) * 0.07 * st.z;
-      st.y -= (target.oy - cam.oy) * 0.07 * st.z;
+      st.x -= (target.ox - cam.ox) * 0.08 * st.z;
+      st.y -= (target.oy - cam.oy) * 0.08 * st.z;
 
       if (st.z <= 0.08 || st.x < -1.3 || st.x > 1.3 || st.y < -1.3 || st.y > 1.3) {
         st.x = R(-1, 1);
@@ -1415,9 +1415,9 @@ main {
 
     updateAndDrawComets();
 
-    const baseSize = (isMobile ? Math.min(W, H) * 0.62 : Math.min(W, H) * 0.78) * cam.zoom;
-    const px = W * 0.5 + cam.ox * W * (isMobile ? 0.52 : 0.42);
-    const py = (isMobile ? H * 0.44 : H * 0.50) + cam.oy * H * 0.34;
+    const baseSize = (isMobile ? Math.min(W, H) * 0.72 : Math.min(W, H) * 0.82) * cam.zoom;
+    const px = W * 0.5 + cam.ox * W * (isMobile ? 0.72 : 0.45);
+    const py = (isMobile ? H * 0.48 : H * 0.50) + cam.oy * H * (isMobile ? 0.45 : 0.34);
 
     const planetAlpha = Math.max(0, 1 - cam.morph * 1.15);
     const shieldAlpha = Math.min(1, cam.morph * 1.15) * 0.92;
