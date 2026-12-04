@@ -1012,7 +1012,7 @@ main {
   const STADIUM_IMG_SRC = "estadio_azteca.jpg";
   const STADIUM_AUDIO_SRC = "estadio_azteca.mp3";
 
-  /* FOTO DE FONDO DEL ESTADIO AZTECA: NÍTIDA AL CENTRO, SOLO ESQUINAS DIFUMINADAS */
+  /* FOTO DE FONDO DEL ESTADIO AZTECA EN APARTADO AMÉRICA */
   const stadiumBgImg = new Image();
   let stadiumBgReady = false;
   stadiumBgImg.onload = () => { stadiumBgReady = true; };
@@ -1022,49 +1022,40 @@ main {
   function drawStadiumBackdrop() {
     if (currentScreen !== "america") return;
 
-    const imgW = isMobile ? W * 0.96 : W * 0.86;
-    const imgH = isMobile ? H * 0.34 : H * 0.44;
-    const imgX = (W - imgW) * 0.5;
-    const imgY = isMobile ? H * 0.14 : H * 0.15;
+    const imgW = W;
+    const imgH = H * 0.44;
+    const imgX = 0;
+    const imgY = H * 0.56;
 
     bx.save();
-    bx.beginPath();
-    bx.roundRect(imgX, imgY, imgW, imgH, isMobile ? 28 : 42);
-    bx.clip();
-
     if (stadiumBgReady && stadiumBgImg.naturalWidth > 0) {
       const iw = stadiumBgImg.naturalWidth;
       const ih = stadiumBgImg.naturalHeight;
       const scale = Math.max(imgW / iw, imgH / ih);
       const dw = iw * scale;
       const dh = ih * scale;
-      const dx = imgX + (imgW - dw) * 0.5;
-      const dy = imgY + (imgH - dh) * 0.5;
-      bx.globalAlpha = isMobile ? 0.52 : 0.62;
+      const dx = (imgW - dw) * 0.5;
+      const dy = imgY + (imgH - dh) * 0.45;
+      bx.globalAlpha = 0.52;
       bx.drawImage(stadiumBgImg, dx, dy, dw, dh);
     } else {
-      const pitchGrad = bx.createLinearGradient(0, imgY, 0, imgY + imgH);
-      pitchGrad.addColorStop(0, "rgba(22, 50, 116, 0.28)");
-      pitchGrad.addColorStop(0.55, "rgba(20, 83, 45, 0.25)");
-      pitchGrad.addColorStop(1, "rgba(6, 12, 26, 0.52)");
+      const pitchGrad = bx.createLinearGradient(0, imgY, 0, H);
+      pitchGrad.addColorStop(0, "rgba(22, 50, 116, 0.25)");
+      pitchGrad.addColorStop(0.55, "rgba(20, 83, 45, 0.24)");
+      pitchGrad.addColorStop(1, "rgba(6, 12, 26, 0.58)");
       bx.globalAlpha = 0.55;
       bx.fillStyle = pitchGrad;
       bx.fillRect(imgX, imgY, imgW, imgH);
     }
 
-    /* Solo esquinas y bordes difuminados hacia el fondo, dejando el centro claro */
-    const cx = imgX + imgW * 0.5;
-    const cy = imgY + imgH * 0.5;
-    const outerR = Math.hypot(imgW * 0.5, imgH * 0.5);
-    const cornerFade = bx.createRadialGradient(cx, cy, outerR * 0.34, cx, cy, outerR * 1.02);
-    cornerFade.addColorStop(0.0, "rgba(5, 8, 20, 0.0)");
-    cornerFade.addColorStop(0.55, "rgba(5, 8, 20, 0.14)");
-    cornerFade.addColorStop(0.85, "rgba(5, 8, 20, 0.62)");
-    cornerFade.addColorStop(1.0, "rgba(5, 8, 20, 0.96)");
+    const fadeGrad = bx.createLinearGradient(0, imgY, 0, H);
+    fadeGrad.addColorStop(0.0, "rgba(7, 13, 30, 0.96)");
+    fadeGrad.addColorStop(0.32, "rgba(7, 13, 30, 0.35)");
+    fadeGrad.addColorStop(0.75, "rgba(7, 13, 30, 0.30)");
+    fadeGrad.addColorStop(1.0, "rgba(4, 7, 17, 0.88)");
     bx.globalAlpha = 1;
-    bx.fillStyle = cornerFade;
+    bx.fillStyle = fadeGrad;
     bx.fillRect(imgX, imgY, imgW, imgH);
-
     bx.restore();
   }
 
