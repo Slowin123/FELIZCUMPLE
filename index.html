@@ -1,0 +1,1878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050814">
+<title>¡Feliz cumpleaños, Ulises!</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050814;
+  --gold: #ffd166;
+  --gold-bright: #fff3b0;
+  --gold-deep: #f59e0b;
+  --cyan: #38bdf8;
+  --purple: #a855f7;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --border: rgba(255, 209, 102, 0.26);
+
+  /* Tema aislado solo para el apartado América */
+  --ca-navy: #0b193c;
+  --ca-blue: #163274;
+  --ca-cream: #f7d046;
+  --ca-gold: #eab308;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(circle at 50% 15%, #0c1736 0%, var(--bg) 75%);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(14.5px, 3.4vw, 17px);
+  line-height: 1.55;
+  overflow-x: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.6s ease;
+}
+body.ca-bg {
+  background: radial-gradient(circle at 50% 24%, rgba(18, 42, 98, 0.52) 0%, rgba(7, 13, 30, 0.72) 60%, #040711 100%);
+}
+
+.f, .btn, .eb, .ti, .brand {
+  font-family: 'Orbitron', sans-serif;
+}
+
+.warp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, transparent 34%, rgba(56, 189, 248, 0.14) 72%, rgba(255, 209, 102, 0.22) 100%);
+  transition: opacity 0.4s ease;
+  will-change: opacity;
+}
+.warp-overlay.active { opacity: 1; }
+.warp-overlay.ca-mode {
+  background: radial-gradient(circle at center, transparent 30%, rgba(247, 208, 70, 0.10) 72%, rgba(11, 25, 60, 0.26) 100%);
+}
+
+.layer-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#back-canvas { z-index: 0; }
+#front-canvas { z-index: 5; }
+
+main {
+  position: relative;
+  z-index: 2;
+  width: min(100% - 20px, 780px);
+  margin: 0 auto;
+  padding: 14px 0 64px;
+}
+
+.brand {
+  color: var(--gold);
+  font-size: clamp(0.58rem, 2.1vw, 0.72rem);
+  letter-spacing: clamp(1.4px, 0.6vw, 3px);
+  text-align: center;
+  margin-bottom: 14px;
+  text-shadow: 0 0 18px rgba(255, 209, 102, 0.45);
+  animation: brandGlow 3.6s ease-in-out infinite;
+}
+@keyframes brandGlow {
+  0%, 100% { transform: translateY(0); text-shadow: 0 0 14px rgba(255, 209, 102, 0.35); }
+  50% { transform: translateY(-2px); text-shadow: 0 0 24px rgba(255, 209, 102, 0.7); }
+}
+
+/* TRANSICIONES DE PANTALLA */
+.scr { display: none; }
+.scr.on {
+  display: block;
+  animation: approachLand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.scr.leaving {
+  display: block;
+  pointer-events: none;
+  animation: approachDepart 0.42s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes approachLand {
+  0% { opacity: 0; transform: translateY(26px) scale(1.04); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes approachDepart {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-20px) scale(0.96); }
+}
+
+.card {
+  position: relative;
+  background: linear-gradient(165deg, rgba(16, 26, 56, 0.78), rgba(7, 12, 26, 0.84));
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: clamp(16px, 4vw, 44px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 243, 176, 0.16);
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+}
+
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  padding: 1px;
+  background: linear-gradient(135deg, rgba(255, 243, 176, 0.25), transparent 45%, rgba(56, 189, 248, 0.18));
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* TEXTOS ANIMADITOS */
+.eb {
+  color: var(--gold);
+  font-size: clamp(0.56rem, 2vw, 0.68rem);
+  letter-spacing: 2.2px;
+  text-align: center;
+  text-transform: uppercase;
+  animation: badgeFloat 4s ease-in-out infinite;
+}
+@keyframes badgeFloat {
+  0%, 100% { transform: translateY(0); opacity: 0.9; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+.ti {
+  text-align: center;
+  font-size: clamp(1.22rem, 5vw, 2.55rem);
+  font-weight: 900;
+  line-height: 1.18;
+  margin: 8px 0 10px;
+  animation: titlePop 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes titlePop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.96); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.gold-text {
+  background: linear-gradient(90deg, #fff3b0, #ffd166, #38bdf8, #ffd166, #fff3b0);
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShine 5.5s linear infinite;
+}
+@keyframes goldShine {
+  to { background-position: 240% center; }
+}
+
+.su {
+  text-align: center;
+  color: var(--muted);
+  margin: 0 auto 14px;
+  max-width: 540px;
+  font-size: clamp(0.84rem, 3.2vw, 1rem);
+  animation: textFadeUp 0.95s ease both;
+}
+@keyframes textFadeUp {
+  0% { opacity: 0; transform: translateY(8px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.dv {
+  height: 1px;
+  max-width: 180px;
+  margin: 20px auto;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.65;
+  animation: linePulse 3s ease-in-out infinite;
+}
+@keyframes linePulse {
+  0%, 100% { max-width: 150px; opacity: 0.45; }
+  50% { max-width: 210px; opacity: 0.85; }
+}
+
+/* SOBRE INTERACTIVO */
+.intro {
+  min-height: 54dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+
+.env {
+  position: relative;
+  width: min(240px, 70vw);
+  height: min(164px, 47vw);
+  margin: 18px auto 16px;
+  cursor: pointer;
+  animation: gentleBob 3.6s ease-in-out infinite;
+  transition: transform 0.35s ease, filter 0.35s ease;
+  will-change: transform;
+}
+.env:active { transform: scale(0.96); }
+@keyframes gentleBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+.eo {
+  position: absolute;
+  inset: 16px 0 0;
+  background: linear-gradient(145deg, #1e3a8a, #0f172a);
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  border-radius: 10px 10px 16px 16px;
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.6), 0 0 24px rgba(37, 99, 235, 0.25);
+}
+.eo:before, .eo:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  border-style: solid;
+  z-index: 3;
+}
+.eo:before {
+  left: 0;
+  border-width: 0 50% 86px 0;
+  border-color: transparent transparent #172e6e;
+  border-radius: 0 0 0 15px;
+}
+.eo:after {
+  right: 0;
+  border-width: 0 0 86px 50%;
+  border-color: transparent transparent #13265c;
+  border-radius: 0 0 15px 0;
+}
+
+.flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  border-left: 50% solid transparent;
+  border-right: 50% solid transparent;
+  border-top: 82px solid #2563eb;
+  transform-origin: top;
+  transition: transform 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 5;
+}
+
+.lt {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 14px;
+  height: 70%;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #fffbeb, #fde68a);
+  color: #1e293b;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  font: 800 clamp(0.88rem, 3.5vw, 1.08rem) 'Orbitron', sans-serif;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.2s;
+  z-index: 2;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+}
+
+.seal {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  top: 56%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff3b0, #f59e0b);
+  color: #1e1b18;
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  box-shadow: 0 0 18px rgba(255, 209, 102, 0.75);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.eo.open .flap { transform: rotateX(180deg); z-index: 1; }
+.eo.open .lt { transform: translateY(-78px); }
+.eo.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+
+.hint {
+  color: var(--gold-bright);
+  font: 600 clamp(0.58rem, 2.2vw, 0.72rem) 'Orbitron', sans-serif;
+  letter-spacing: 1.5px;
+  animation: blinkSoft 2.2s ease-in-out infinite;
+}
+@keyframes blinkSoft {
+  0%, 100% { opacity: 0.45; transform: translateY(0); }
+  50% { opacity: 1; transform: translateY(-2px); }
+}
+
+/* BOTONES */
+.acts {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid rgba(255, 209, 102, 0.45);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1d4ed8, #6d28d9);
+  color: #fff;
+  font-size: clamp(0.58rem, 2.2vw, 0.74rem);
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.btn:active { transform: scale(0.96); }
+
+.btn.go {
+  background: linear-gradient(135deg, #b45309, #fbbf24);
+  color: #1c1917;
+  border-color: var(--gold-bright);
+}
+
+.btn.home {
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--gold-bright);
+  border-color: rgba(255, 209, 102, 0.55);
+}
+
+/* CARTA */
+.age {
+  font: 900 clamp(3.4rem, 15vw, 7.5rem)/1 'Orbitron', sans-serif;
+  text-align: center;
+  margin: 6px 0 10px;
+  background: linear-gradient(180deg, #fffbeb 15%, #ffd166 55%, #f59e0b 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 22px rgba(255, 209, 102, 0.35));
+  animation: agePulse 3.2s ease-in-out infinite;
+}
+@keyframes agePulse {
+  0%, 100% { transform: scale(1) rotate(-1deg); }
+  50% { transform: scale(1.04) rotate(1deg); }
+}
+
+.msg {
+  max-width: 620px;
+  margin: 0 auto;
+}
+.msg p {
+  font-size: clamp(0.9rem, 3.4vw, 1.06rem);
+  line-height: 1.65;
+  color: #e2e8f0;
+  margin: 0 0 14px;
+  animation: textFadeUp 0.85s ease both;
+}
+.msg p:nth-child(2) { animation-delay: 0.12s; }
+.msg p:nth-child(3) { animation-delay: 0.24s; }
+.msg p:nth-child(4) { animation-delay: 0.36s; }
+
+.sig {
+  text-align: right;
+  color: var(--gold) !important;
+  font-weight: 600;
+  animation: sigBob 3.8s ease-in-out infinite !important;
+}
+@keyframes sigBob {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+/* RECUERDOS Y MENSAJES */
+.sh {
+  font: 700 clamp(0.7rem, 2.8vw, 0.92rem) 'Orbitron', sans-serif;
+  text-align: center;
+  color: var(--gold);
+  letter-spacing: 1.8px;
+  margin: 20px 0 14px;
+  animation: badgeFloat 3.6s ease-in-out infinite;
+}
+
+.gal {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.ph {
+  background: #fffbeb;
+  padding: 8px 8px 28px;
+  border-radius: 8px;
+  position: relative;
+  color: #1e293b;
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+  transform: rotate(var(--r));
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.ph:active, .ph:hover {
+  transform: rotate(0deg) translateY(-5px);
+  box-shadow: 0 16px 30px rgba(255, 209, 102, 0.3);
+}
+.ph img, .ph .pl {
+  width: 100%;
+  height: 145px;
+  object-fit: cover;
+  object-position: 50% 22%;
+  display: grid;
+  place-items: center;
+  font-size: 2.1rem;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #fef3c7, #fde68a);
+}
+.ph .pl { animation: iconBounce 3s ease-in-out infinite; }
+@keyframes iconBounce {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08) rotate(3deg); }
+}
+.ph small {
+  position: absolute;
+  bottom: 6px;
+  left: 6px;
+  right: 6px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wish {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.w {
+  border: 1px solid rgba(255, 209, 102, 0.2);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(145deg, rgba(22, 33, 62, 0.72), rgba(12, 19, 38, 0.8));
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  animation: cardFloatSoft 4.2s ease-in-out infinite;
+}
+.w:nth-child(2) { animation-delay: 0.6s; }
+.w:nth-child(3) { animation-delay: 1.2s; }
+.w:nth-child(4) { animation-delay: 1.8s; }
+@keyframes cardFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+.w:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 209, 102, 0.55);
+}
+.w b {
+  display: block;
+  color: var(--gold);
+  font: 700 0.7rem 'Orbitron', sans-serif;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+.w p {
+  margin: 0;
+  color: #cbd5e1;
+  font-size: 0.9rem;
+}
+
+/* REGALO */
+.gz {
+  margin-top: 14px;
+  padding: clamp(16px, 3.5vw, 26px) 14px;
+  border: 1px solid rgba(255, 209, 102, 0.32);
+  border-radius: 20px;
+  background: radial-gradient(circle at top, rgba(255, 209, 102, 0.14), rgba(10, 16, 34, 0.5) 75%);
+  text-align: center;
+}
+
+.box {
+  display: inline-block;
+  font-size: clamp(3.2rem, 12vw, 4.6rem);
+  cursor: pointer;
+  filter: drop-shadow(0 8px 20px rgba(255, 209, 102, 0.45));
+  animation: giftWiggle 2.8s ease-in-out infinite;
+}
+@keyframes giftWiggle {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-4deg); }
+  75% { transform: translateY(-6px) rotate(4deg); }
+}
+
+.flip {
+  perspective: 1200px;
+  width: min(100%, 340px);
+  height: 176px;
+  margin: 14px auto 0;
+  cursor: pointer;
+}
+.fi {
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.flip.on .fi { transform: rotateY(180deg); }
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 18px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  border: 1px solid rgba(255, 243, 176, 0.42);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, 0.52);
+  color: #fff;
+}
+.fr { background: linear-gradient(135deg, #1e3a8a, #6d28d9); }
+.bk {
+  background: linear-gradient(135deg, #b45309, #ffd166);
+  color: #1c1917;
+  transform: rotateY(180deg);
+}
+
+.code {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid rgba(28, 25, 23, 0.35);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.58);
+  color: #1c1917;
+  font: 700 clamp(0.86rem, 3.5vw, 1.2rem) monospace;
+  letter-spacing: 1.4px;
+  cursor: pointer;
+  max-width: 100%;
+  word-break: break-all;
+}
+
+.small {
+  font: 600 0.58rem 'Orbitron', sans-serif;
+  letter-spacing: 1.5px;
+  margin-top: 6px;
+}
+
+/* APARTADO AISLADO TEMÁTICA AMÉRICA (TRANSPARENTE PARA QUE SE VEA EL ESCUDO) */
+.ca-card {
+  background: linear-gradient(165deg, rgba(10, 24, 62, 0.34), rgba(5, 11, 26, 0.42));
+  border-color: rgba(247, 208, 70, 0.45);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(247, 208, 70, 0.22);
+  backdrop-filter: blur(2px);
+}
+.ca-card::after {
+  background: linear-gradient(135deg, rgba(247, 208, 70, 0.35), transparent 50%, rgba(22, 50, 116, 0.3));
+}
+.ca-card.focus-shield {
+  background: rgba(5, 11, 26, 0.10);
+  backdrop-filter: none;
+  border-color: rgba(247, 208, 70, 0.25);
+}
+.ca-card.focus-shield .ca-hide-on-zoom {
+  display: none;
+}
+
+.ca-eb { color: var(--ca-cream); }
+.ca-title {
+  background: linear-gradient(90deg, #fff6c2, var(--ca-cream), #fbbf24, #fff6c2);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: goldShine 4.5s linear infinite;
+}
+
+.ca-flags {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 6px 0 4px;
+}
+.ca-flag {
+  width: 24px;
+  height: 16px;
+  border-radius: 2px 6px 6px 2px;
+  border: 1px solid rgba(255, 246, 194, 0.45);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+  transform-origin: left center;
+  animation: flagWave 2.4s ease-in-out infinite;
+}
+.ca-flag:nth-child(2) { animation-delay: 0.2s; }
+.ca-flag:nth-child(3) { animation-delay: 0.4s; }
+.ca-flag:nth-child(4) { animation-delay: 0.6s; }
+.ca-flag:nth-child(5) { animation-delay: 0.8s; }
+.ca-flag:nth-child(6) { animation-delay: 1.0s; }
+.ca-flag.navy { background: linear-gradient(135deg, #163274, #0b193c); }
+.ca-flag.gold { background: linear-gradient(135deg, #ffe200, #eab308); }
+.ca-flag.red  { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+@keyframes flagWave {
+  0%, 100% { transform: skewY(-5deg) rotate(-2deg); }
+  50% { transform: skewY(6deg) rotate(3deg); }
+}
+
+.ca-zoom-bar {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 10px 0 12px;
+}
+.btn.ca-btn {
+  background: rgba(16, 40, 96, 0.78);
+  color: var(--ca-cream);
+  border-color: rgba(247, 208, 70, 0.6);
+}
+.btn.ca-cream {
+  background: linear-gradient(135deg, var(--ca-gold), var(--ca-cream));
+  color: #0b193c;
+  border-color: #fff6c2;
+}
+
+.ca-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+.ca-player {
+  border: 1px solid rgba(247, 208, 70, 0.32);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: rgba(10, 24, 62, 0.58);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.3s ease, border-color 0.3s ease;
+  animation: cardFloatSoft 4s ease-in-out infinite;
+}
+.ca-player:hover {
+  transform: translateY(-3px);
+  border-color: rgba(247, 208, 70, 0.72);
+}
+.ca-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ca-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  flex-shrink: 0;
+  border: 1.5px solid var(--ca-cream);
+  background: linear-gradient(135deg, var(--ca-gold), var(--ca-cream));
+  display: grid;
+  place-items: center;
+  font: 900 0.82rem 'Orbitron', sans-serif;
+  color: #0b193c;
+}
+.ca-info {
+  min-width: 0;
+  flex: 1;
+}
+.ca-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(247, 208, 70, 0.85);
+  background: rgba(11, 25, 60, 0.85);
+}
+.ca-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+  display: block;
+}
+.ca-name {
+  font: 800 0.7rem 'Orbitron', sans-serif;
+  color: var(--ca-cream);
+  letter-spacing: 0.4px;
+}
+.ca-role {
+  font-size: 0.72rem;
+  color: #cbd5e1;
+}
+.ca-quote {
+  margin: 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--ca-cream);
+  font-style: italic;
+  color: #f8fafc;
+  font-size: 0.82rem;
+  line-height: 1.42;
+}
+
+.ft {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.72rem;
+  margin-top: 20px;
+  letter-spacing: 1px;
+  animation: badgeFloat 4.5s ease-in-out infinite;
+}
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 14px);
+  background: #0f172a;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  z-index: 100;
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 650px) {
+  .gal { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .wish, .ca-grid { grid-template-columns: 1fr; gap: 8px; }
+  .ph { padding: 6px 6px 24px; }
+  .ph img, .ph .pl {
+    height: 104px;
+    object-position: 50% 22%;
+    font-size: 1.6rem;
+  }
+  .ph small { font-size: 0.62rem; bottom: 5px; }
+  .btn { min-height: 36px; padding: 7px 11px; font-size: 0.56rem; }
+}
+</style>
+</head>
+<body>
+<div class="warp-overlay" id="warp"></div>
+<canvas id="back-canvas" class="layer-canvas"></canvas>
+
+<main>
+  <div class="brand">✦ PLAYER ONE // BIRTHDAY EDITION ✦</div>
+
+  <section class="scr on" id="intro">
+    <div class="card intro">
+      <div class="eb">Una misión especial te espera</div>
+      <h1 class="ti"><span class="gold-text">¡HEY, CAMPEÓN!</span></h1>
+      <p class="su">Has desbloqueado una sorpresa. Hay una celebración preparada especialmente para ti.</p>
+      <div class="env" id="env">
+        <div class="eo" id="eo">
+          <div class="lt">LEVEL UP!<br>★ 15 ★</div>
+          <div class="flap"></div>
+          <div class="seal">✦</div>
+        </div>
+      </div>
+      <div class="hint">[ TOCA EL SOBRE PARA COMENZAR ]</div>
+    </div>
+  </section>
+
+  <section class="scr" id="carta">
+    <div class="card">
+      <div class="eb">✦ Misión completada: un año más ✦</div>
+      <h1 class="ti">¡Feliz cumpleaños,<br><span class="gold-text">ULISES!</span></h1>
+      <div class="age">15</div>
+      <p class="su">Hoy subes de nivel. ¡Que comience una nueva aventura!</p>
+      <div class="dv"></div>
+      <div class="msg">
+        <p>Quince años son un montón de risas, aprendizajes y momentos que ya llevas contigo, y todavía te falta muchísimo por vivir.</p>
+        <p>Quiero felicitarte de corazón. Eres un chico con muchísimo potencial, y me da gusto ser parte de tu vida y de tu familia. Espero que hoy lo disfrutes al máximo, rodeado de la gente que te quiere.</p>
+        <p>Sigue siendo tú, sigue soñando en grande y no dejes de intentar lo que te apasiona. ¡Nunca dejes de jugar tu propia partida!</p>
+        <p class="sig">Con mucho cariño,<br>Sergio y Jeshua ✦</p>
+      </div>
+      <div class="acts">
+        <button class="btn" data-go="memorias">VER RECUERDOS <i>→</i></button>
+        <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr" id="memorias">
+    <div class="card">
+      <div class="eb">Galería desbloqueada</div>
+      <h2 class="ti">Momentos <span class="gold-text">épicos</span></h2>
+      <div class="gal" id="gal">
+        <div class="ph" style="--r:-2deg"><img src="WhatsApp Image 2026-12-03 at 10.15.39 PM (1).jpeg" alt="Recuerdo 1"><small>Recuerdo 1</small></div>
+        <div class="ph" style="--r:1.5deg"><img src="WhatsApp Image 2026-12-03 at 10.15.39 PM (2).jpeg" alt="Recuerdo 2"><small>Recuerdo 2</small></div>
+        <div class="ph" style="--r:-1.5deg"><img src="WhatsApp Image 2026-12-03 at 10.15.39 PM.jpeg" alt="Recuerdo 3"><small>Recuerdo 3</small></div>
+      </div>
+      <div class="dv"></div>
+      <h3 class="sh">✦ MENSAJES DE TU EQUIPO ✦</h3>
+      <div class="wish">
+        <article class="w"><b>NOMBRE 1</b><p>Escribe aquí su felicitación. ¡Que tengas un día increíble!</p></article>
+        <article class="w"><b>NOMBRE 2</b><p>Escribe aquí su felicitación. ¡Disfruta muchísimo tu día!</p></article>
+        <article class="w"><b>NOMBRE 3</b><p>Escribe aquí su felicitación. ¡Que todos tus sueños se cumplan!</p></article>
+        <article class="w"><b>NOMBRE 4</b><p>Escribe aquí otra felicitación.</p></article>
+      </div>
+      <div class="acts">
+        <button class="btn ca-btn" data-go="america">ZONA AZULCREMA 🦅</button>
+        <button class="btn go" data-go="regalo">RECLAMAR MI REGALO 🎁</button>
+        <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APARTADO AISLADO CON TEMÁTICA DEL CLUB AMÉRICA -->
+  <section class="scr" id="america">
+    <div class="card ca-card" id="ca-card">
+      <div class="eb ca-eb ca-hide-on-zoom">✦ EL PLANETA SE VOLVIÓ ESCUDO ✦</div>
+      <h2 class="ti ca-title">CLUB AMÉRICA</h2>
+      <div class="ca-flags ca-hide-on-zoom" aria-hidden="true">
+        <span class="ca-flag navy"></span>
+        <span class="ca-flag gold"></span>
+        <span class="ca-flag red"></span>
+        <span class="ca-flag navy"></span>
+        <span class="ca-flag gold"></span>
+        <span class="ca-flag red"></span>
+      </div>
+      <p class="su ca-hide-on-zoom">Escudo difuminado, fondo azulcrema opaco y frases de leyendas.</p>
+
+      <div class="ca-zoom-bar">
+        <button class="btn ca-cream" id="btn-ca-zoom" type="button">🔍 ZOOM AL ESCUDO</button>
+        <button class="btn ca-btn" id="btn-ca-reset" type="button">🛡️ VER FRASES</button>
+      </div>
+
+      <div class="ca-grid ca-hide-on-zoom" id="ca-grid">
+        <article class="ca-player">
+          <div class="ca-top">
+            <div class="ca-num">10</div>
+            <div class="ca-info">
+              <div class="ca-name">CUAUHTÉMOC BLANCO</div>
+              <div class="ca-role">Ídolo azulcrema</div>
+            </div>
+            <div class="ca-avatar"><img src="foto1.jpeg" alt="Cuauhtémoc Blanco"></div>
+          </div>
+          <p class="ca-quote">“La camiseta del América pesa, pero se defiende con carácter y orgullo en cada cancha.”</p>
+        </article>
+
+        <article class="ca-player">
+          <div class="ca-top">
+            <div class="ca-num">9</div>
+            <div class="ca-info">
+              <div class="ca-name">SALVADOR CABAÑAS</div>
+              <div class="ca-role">Garra y entrega</div>
+            </div>
+            <div class="ca-avatar"><img src="foto2.jpeg" alt="Salvador Cabañas"></div>
+          </div>
+          <p class="ca-quote">“Nunca hay que bajar los brazos; el gol y la recompensa llegan cuando sigues luchando.”</p>
+        </article>
+
+        <article class="ca-player">
+          <div class="ca-top">
+            <div class="ca-num">1</div>
+            <div class="ca-info">
+              <div class="ca-name">GUILLERMO OCHOA</div>
+              <div class="ca-role">Arco y grandeza</div>
+            </div>
+            <div class="ca-avatar"><img src="foto3.jpeg" alt="Guillermo Ochoa"></div>
+          </div>
+          <p class="ca-quote">“En los momentos grandes es donde se demuestra de qué está hecho un campeón.”</p>
+        </article>
+
+        <article class="ca-player">
+          <div class="ca-top">
+            <div class="ca-num">9</div>
+            <div class="ca-info">
+              <div class="ca-name">HENRY MARTÍN</div>
+              <div class="ca-role">Capitán y gol</div>
+            </div>
+            <div class="ca-avatar"><img src="foto4.jpeg" alt="Henry Martín"></div>
+          </div>
+          <p class="ca-quote">“Representar estos colores es un compromiso diario: trabajo, humildad y hambre de triunfo.”</p>
+        </article>
+      </div>
+
+      <div class="acts">
+        <button class="btn ca-btn" data-go="memorias">← RECUERDOS</button>
+        <button class="btn go" data-go="regalo">REGALO 🎁</button>
+        <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="scr" id="regalo">
+    <div class="card">
+      <div class="eb">Recompensa legendaria desbloqueada</div>
+      <h2 class="ti">¡Una última <span class="gold-text">sorpresa!</span></h2>
+      <div class="gz">
+        <div class="box" id="box">🎁</div>
+        <h3 class="sh" style="margin:10px 0 6px">TU REGALO DE CUMPLEAÑOS</h3>
+        <p class="su" id="gh" style="margin-bottom:0">Toca la caja para abrir tu recompensa secreta.</p>
+        <div class="flip" id="flip">
+          <div class="fi">
+            <div class="face fr">
+              <div style="font-size:2.4rem;margin-bottom:6px">🎟️</div>
+              <b class="f" style="font-size:1rem;letter-spacing:1px">GIFT CARD</b>
+              <span class="small">TOCA PARA REVELAR</span>
+            </div>
+            <div class="face bk">
+              <span class="small">✦ TU CÓDIGO DE REGALO ✦</span>
+              <button class="code" id="code" type="button">XXXX-XXXX-XXXX</button>
+              <span class="small">TOCA EL CÓDIGO PARA COPIAR</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="acts">
+        <button class="btn go" data-act="fiesta">¡MÁS CONFETI DORADO! ✨</button>
+        <button class="btn home" data-go="intro">VOLVER AL INICIO ↺</button>
+      </div>
+      <div class="ft">HECHO CON MUCHO CARIÑO · GG, CHAMP! 🏆</div>
+    </div>
+  </section>
+</main>
+
+<canvas id="front-canvas" class="layer-canvas"></canvas>
+<div class="toast" id="toast">¡Código copiado!</div>
+
+<script>
+(function() {
+  const $ = s => document.querySelector(s);
+  const R = (a, b) => a + Math.random() * (b - a);
+
+  /* Zoom pronunciado en cada pestaña para que se note clarito en teléfono */
+  const CAM_STATE = {
+    intro:    { ox:  0.00, oy: -0.06, zoom: 0.78, morph: 0 },
+    carta:    { ox:  0.22, oy: -0.08, zoom: 1.15, morph: 0 },
+    memorias: { ox: -0.22, oy: -0.08, zoom: 1.42, morph: 0 },
+    america:  { ox:  0.00, oy: -0.10, zoom: 1.14, morph: 1 },
+    regalo:   { ox:  0.20, oy: -0.06, zoom: 1.72, morph: 0 }
+  };
+
+  let cam = { ox: 0.00, oy: -0.06, zoom: 0.78, morph: 0 };
+  let target = { ...CAM_STATE.intro };
+  let currentScreen = "intro";
+  let warpBoost = 0;
+  let isTransitioning = false;
+  let paused = false;
+  const warpEl = $("#warp");
+  const caCard = $("#ca-card");
+
+  function setShieldFocusMode(active) {
+    caCard.classList.toggle("focus-shield", active);
+  }
+
+  function go(id) {
+    if (isTransitioning) return;
+    const current = $(".scr.on");
+    const next = $("#" + id);
+    if (!next || current === next) return;
+
+    isTransitioning = true;
+    currentScreen = id;
+    setShieldFocusMode(false);
+    document.body.classList.toggle("ca-bg", id === "america");
+
+    if (id === "america") {
+      beasts = [];
+      comets = [];
+    }
+
+    target = { ...(CAM_STATE[id] || CAM_STATE.intro) };
+    warpBoost = 1.2;
+    warpEl.classList.toggle("ca-mode", id === "america");
+    warpEl.classList.add("active");
+
+    if (current) {
+      current.classList.remove("on");
+      current.classList.add("leaving");
+    }
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+
+    setTimeout(() => {
+      if (current) current.classList.remove("leaving");
+      next.classList.add("on");
+      burstGold(innerWidth * 0.5, innerHeight * 0.25, isMobile ? 35 : 65);
+      if (id !== "america") {
+        spawnBeast(true);
+        if (Math.random() < 0.75) spawnComet();
+      }
+      setTimeout(() => {
+        warpEl.classList.remove("active");
+        isTransitioning = false;
+      }, 360);
+    }, 380);
+  }
+
+  const backCanvas = $("#back-canvas");
+  const frontCanvas = $("#front-canvas");
+  const bx = backCanvas.getContext("2d", { alpha: true });
+  const fx = frontCanvas.getContext("2d", { alpha: true });
+  let W, H, DPR, isMobile;
+
+  /* TEXTURA 1: PLANETA PRE-RENDERIZADO */
+  const planetSprite = document.createElement("canvas");
+  const pCtx = planetSprite.getContext("2d");
+  const S_SIZE = 640;
+  planetSprite.width = S_SIZE;
+  planetSprite.height = S_SIZE;
+
+  function buildPlanetTexture() {
+    const cx = S_SIZE / 2;
+    const cy = S_SIZE / 2;
+    const r = S_SIZE * 0.36;
+    pCtx.clearRect(0, 0, S_SIZE, S_SIZE);
+
+    const atmo = pCtx.createRadialGradient(cx, cy, r * 0.88, cx, cy, r * 1.32);
+    atmo.addColorStop(0, "rgba(56, 189, 248, 0.28)");
+    atmo.addColorStop(0.55, "rgba(168, 85, 247, 0.12)");
+    atmo.addColorStop(1, "rgba(5, 8, 20, 0)");
+    pCtx.fillStyle = atmo;
+    pCtx.beginPath();
+    pCtx.arc(cx, cy, r * 1.32, 0, Math.PI * 2);
+    pCtx.fill();
+
+    pCtx.save();
+    pCtx.beginPath();
+    pCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    pCtx.clip();
+
+    const grad = pCtx.createRadialGradient(
+      cx - r * 0.35, cy - r * 0.35, r * 0.08,
+      cx + r * 0.15, cy + r * 0.15, r * 1.05
+    );
+    grad.addColorStop(0, "#2563eb");
+    grad.addColorStop(0.45, "#0f172a");
+    grad.addColorStop(0.92, "#050814");
+    pCtx.fillStyle = grad;
+    pCtx.fillRect(0, 0, S_SIZE, S_SIZE);
+
+    const bands = [
+      { x: -0.15, y: -0.25, rx: 0.48, ry: 0.15, rot: -0.2, c: "rgba(56, 189, 248, 0.26)" },
+      { x:  0.18, y:  0.15, rx: 0.52, ry: 0.17, rot: -0.15, c: "rgba(168, 85, 247, 0.24)" },
+      { x: -0.10, y:  0.38, rx: 0.40, ry: 0.13, rot: -0.18, c: "rgba(255, 209, 102, 0.20)" },
+      { x:  0.22, y: -0.38, rx: 0.32, ry: 0.10, rot: -0.22, c: "rgba(125, 211, 252, 0.22)" }
+    ];
+    bands.forEach(b => {
+      pCtx.fillStyle = b.c;
+      pCtx.beginPath();
+      pCtx.ellipse(cx + b.x * r, cy + b.y * r, r * b.rx, r * b.ry, b.rot, 0, Math.PI * 2);
+      pCtx.fill();
+    });
+
+    const shadow = pCtx.createRadialGradient(
+      cx + r * 0.42, cy + r * 0.42, r * 0.18,
+      cx, cy, r
+    );
+    shadow.addColorStop(0, "rgba(0,0,0,0)");
+    shadow.addColorStop(1, "rgba(2,4,12,0.75)");
+    pCtx.fillStyle = shadow;
+    pCtx.fillRect(0, 0, S_SIZE, S_SIZE);
+    pCtx.restore();
+
+    pCtx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+    pCtx.lineWidth = 2;
+    pCtx.beginPath();
+    pCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    pCtx.stroke();
+  }
+  buildPlanetTexture();
+
+  /* TEXTURA 2: ESCUDO CIRCULAR DEL AMÉRICA CON DIFUMINACIÓN EN LOS BORDES */
+  const americaSprite = document.createElement("canvas");
+  const aCtx = americaSprite.getContext("2d");
+  americaSprite.width = S_SIZE;
+  americaSprite.height = S_SIZE;
+
+  const maskCanvas = document.createElement("canvas");
+  const mCtx = maskCanvas.getContext("2d");
+  maskCanvas.width = S_SIZE;
+  maskCanvas.height = S_SIZE;
+
+  function buildAmericaShieldTexture() {
+    const cx = S_SIZE / 2;
+    const cy = S_SIZE / 2;
+    const R_OUT = S_SIZE * 0.38;
+    aCtx.clearRect(0, 0, S_SIZE, S_SIZE);
+
+    aCtx.save();
+    aCtx.translate(cx, cy);
+
+    aCtx.fillStyle = "#0b1e59";
+    aCtx.beginPath();
+    aCtx.arc(0, 0, R_OUT * 0.99, 0, Math.PI * 2);
+    aCtx.fill();
+
+    const yellowGrad = aCtx.createRadialGradient(-R_OUT * 0.2, -R_OUT * 0.2, R_OUT * 0.08, 0, 0, R_OUT * 0.92);
+    yellowGrad.addColorStop(0, "#e6cb19");
+    yellowGrad.addColorStop(0.75, "#d4b60c");
+    yellowGrad.addColorStop(1, "#b89906");
+    aCtx.fillStyle = yellowGrad;
+    aCtx.beginPath();
+    aCtx.arc(0, 0, R_OUT * 0.90, 0, Math.PI * 2);
+    aCtx.fill();
+
+    aCtx.save();
+    aCtx.beginPath();
+    aCtx.arc(0, 0, R_OUT * 0.90, 0, Math.PI * 2);
+    aCtx.clip();
+
+    aCtx.strokeStyle = "#0b1e59";
+    aCtx.lineWidth = Math.max(4, R_OUT * 0.036);
+    aCtx.lineCap = "round";
+    aCtx.lineJoin = "round";
+
+    const hexR = R_OUT * 0.44;
+    aCtx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i - Math.PI / 2;
+      const vx = Math.cos(ang) * hexR;
+      const vy = Math.sin(ang) * hexR;
+      if (i === 0) aCtx.moveTo(vx, vy);
+      else aCtx.lineTo(vx, vy);
+    }
+    aCtx.closePath();
+    aCtx.stroke();
+
+    for (let i = 0; i < 6; i++) {
+      const ang = (Math.PI / 3) * i - Math.PI / 2;
+      aCtx.beginPath();
+      aCtx.moveTo(Math.cos(ang) * hexR, Math.sin(ang) * hexR);
+      aCtx.lineTo(Math.cos(ang) * R_OUT * 0.92, Math.sin(ang) * R_OUT * 0.92);
+      aCtx.stroke();
+    }
+
+    aCtx.fillStyle = "#0b1e59";
+    aCtx.beginPath();
+    aCtx.moveTo(-R_OUT * 0.24, -R_OUT * 0.64);
+    aCtx.lineTo( R_OUT * 0.08, -R_OUT * 0.66);
+    aCtx.lineTo( R_OUT * 0.16, -R_OUT * 0.52);
+    aCtx.lineTo( R_OUT * 0.04, -R_OUT * 0.34);
+    aCtx.lineTo( R_OUT * 0.14, -R_OUT * 0.22);
+    aCtx.lineTo( R_OUT * 0.02, -R_OUT * 0.12);
+    aCtx.lineTo(-R_OUT * 0.03, -R_OUT * 0.02);
+    aCtx.lineTo( R_OUT * 0.07,  R_OUT * 0.04);
+    aCtx.lineTo( R_OUT * 0.22,  R_OUT * 0.12);
+    aCtx.lineTo( R_OUT * 0.19,  R_OUT * 0.32);
+    aCtx.lineTo( R_OUT * 0.07,  R_OUT * 0.54);
+    aCtx.lineTo(-R_OUT * 0.02,  R_OUT * 0.72);
+    aCtx.lineTo(-R_OUT * 0.06,  R_OUT * 0.52);
+    aCtx.lineTo(-R_OUT * 0.09,  R_OUT * 0.24);
+    aCtx.lineTo(-R_OUT * 0.03,  R_OUT * 0.08);
+    aCtx.lineTo(-R_OUT * 0.14, -R_OUT * 0.16);
+    aCtx.lineTo(-R_OUT * 0.26, -R_OUT * 0.38);
+    aCtx.closePath();
+    aCtx.fill();
+
+    function drawCrestLetter(text, xPos, yPos) {
+      aCtx.font = `900 ${Math.round(R_OUT * 0.66)}px "Arial Black", Impact, sans-serif`;
+      aCtx.textAlign = "center";
+      aCtx.textBaseline = "middle";
+      aCtx.lineJoin = "round";
+      aCtx.strokeStyle = "#0b1e59";
+      aCtx.lineWidth = Math.max(7, R_OUT * 0.065);
+      aCtx.strokeText(text, xPos, yPos);
+      aCtx.fillStyle = "#c8201d";
+      aCtx.fillText(text, xPos, yPos);
+    }
+
+    drawCrestLetter("C", -R_OUT * 0.45, R_OUT * 0.04);
+    drawCrestLetter("A",  R_OUT * 0.45, R_OUT * 0.04);
+
+    aCtx.restore();
+    aCtx.restore();
+
+    mCtx.clearRect(0, 0, S_SIZE, S_SIZE);
+    const fadeGrad = mCtx.createRadialGradient(cx, cy, R_OUT * 0.64, cx, cy, R_OUT * 1.05);
+    fadeGrad.addColorStop(0, "rgba(255, 255, 255, 1)");
+    fadeGrad.addColorStop(0.75, "rgba(255, 255, 255, 0.72)");
+    fadeGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    mCtx.fillStyle = fadeGrad;
+    mCtx.beginPath();
+    mCtx.arc(cx, cy, R_OUT * 1.05, 0, Math.PI * 2);
+    mCtx.fill();
+
+    aCtx.save();
+    aCtx.globalCompositeOperation = "destination-in";
+    aCtx.drawImage(maskCanvas, 0, 0);
+    aCtx.restore();
+  }
+  buildAmericaShieldTexture();
+
+  function resize() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth;
+    H = innerHeight;
+    isMobile = W < 650;
+    [backCanvas, frontCanvas].forEach(c => {
+      c.width = W * DPR;
+      c.height = H * DPR;
+    });
+    bx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    fx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  addEventListener("resize", resize);
+
+  const GOLD = ["#ffd166", "#fbbf24", "#fff3b0", "#f59e0b", "#fde68a"];
+
+  const stars = Array.from({ length: 65 }, () => ({
+    x: R(-1, 1),
+    y: R(-1, 1),
+    z: R(0.2, 1.0),
+    r: R(0.8, 2.3),
+    twinkle: R(0, Math.PI * 2),
+    gold: Math.random() < 0.45
+  }));
+
+  let auroraPhase = 0;
+  function drawAuroras() {
+    auroraPhase += 0.008;
+    const isCA = currentScreen === "america";
+    bx.save();
+    for (let a = 0; a < 2; a++) {
+      const yBase = H * (0.14 + a * 0.09);
+      const grad = bx.createLinearGradient(0, yBase - 45, 0, yBase + 55);
+      if (isCA) {
+        if (a === 0) {
+          grad.addColorStop(0, "rgba(15, 36, 98, 0)");
+          grad.addColorStop(0.5, "rgba(22, 50, 116, 0.24)");
+          grad.addColorStop(1, "rgba(11, 25, 60, 0)");
+        } else {
+          grad.addColorStop(0, "rgba(184, 153, 6, 0)");
+          grad.addColorStop(0.5, "rgba(212, 182, 12, 0.16)");
+          grad.addColorStop(1, "rgba(11, 25, 60, 0)");
+        }
+      } else {
+        if (a === 0) {
+          grad.addColorStop(0, "rgba(56, 189, 248, 0)");
+          grad.addColorStop(0.5, "rgba(56, 189, 248, 0.11)");
+          grad.addColorStop(1, "rgba(168, 85, 247, 0)");
+        } else {
+          grad.addColorStop(0, "rgba(168, 85, 247, 0)");
+          grad.addColorStop(0.5, "rgba(52, 211, 153, 0.09)");
+          grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        }
+      }
+      bx.fillStyle = grad;
+      bx.beginPath();
+      bx.moveTo(-20, yBase + 55);
+      const steps = 10;
+      for (let i = 0; i <= steps; i++) {
+        const px = (W / steps) * i;
+        const wave = Math.sin(i * 0.75 + auroraPhase + a * 2.1) * 26;
+        bx.lineTo(px, yBase + wave);
+      }
+      bx.lineTo(W + 20, yBase + 55);
+      bx.closePath();
+      bx.fill();
+    }
+    bx.restore();
+  }
+
+  let comets = [];
+  let cometTimer = 110;
+
+  function spawnComet() {
+    if (currentScreen === "america" || comets.length >= 2) return;
+    const fromLeft = Math.random() < 0.7;
+    comets.push({
+      x: fromLeft ? R(W * 0.05, W * 0.75) : R(W * 0.25, W * 0.95),
+      y: R(H * 0.03, H * 0.35),
+      vx: fromLeft ? R(4.5, 7.5) : R(-7.5, -4.5),
+      vy: R(2.2, 4.2),
+      len: R(55, 95),
+      life: 48,
+      maxLife: 48,
+      gold: Math.random() < 0.5
+    });
+  }
+
+  function updateAndDrawComets() {
+    if (currentScreen === "america") return;
+    cometTimer -= 1;
+    if (cometTimer <= 0) {
+      spawnComet();
+      cometTimer = R(240, 440);
+    }
+
+    for (let i = comets.length - 1; i >= 0; i--) {
+      const c = comets[i];
+      c.x += c.vx;
+      c.y += c.vy;
+      c.life--;
+      if (c.life <= 0) {
+        comets.splice(i, 1);
+        continue;
+      }
+
+      const alpha = Math.min(1, c.life / 18) * 0.78;
+      const mag = Math.hypot(c.vx, c.vy) || 1;
+      const tailX = c.x - (c.vx / mag) * c.len;
+      const tailY = c.y - (c.vy / mag) * c.len;
+
+      const g = bx.createLinearGradient(c.x, c.y, tailX, tailY);
+      if (c.gold) {
+        g.addColorStop(0, `rgba(255, 243, 176, ${alpha})`);
+        g.addColorStop(1, "rgba(255, 209, 102, 0)");
+      } else {
+        g.addColorStop(0, `rgba(186, 230, 253, ${alpha})`);
+        g.addColorStop(1, "rgba(56, 189, 248, 0)");
+      }
+
+      bx.save();
+      bx.strokeStyle = g;
+      bx.lineWidth = 2.2;
+      bx.lineCap = "round";
+      bx.beginPath();
+      bx.moveTo(c.x, c.y);
+      bx.lineTo(tailX, tailY);
+      bx.stroke();
+
+      bx.fillStyle = c.gold ? "#fff3b0" : "#e0f2fe";
+      bx.globalAlpha = alpha;
+      bx.beginPath();
+      bx.arc(c.x, c.y, 2.2, 0, Math.PI * 2);
+      bx.fill();
+      bx.restore();
+    }
+  }
+
+  let bodyAngle = 0;
+
+  function drawWorld() {
+    cam.ox += (target.ox - cam.ox) * 0.065;
+    cam.oy += (target.oy - cam.oy) * 0.065;
+    cam.zoom += (target.zoom - cam.zoom) * 0.065;
+    cam.morph += (target.morph - cam.morph) * 0.065;
+    warpBoost = Math.max(0, warpBoost - 0.028);
+    bodyAngle += (0.002 + warpBoost * 0.015) * (1 - cam.morph * 0.85);
+
+    drawAuroras();
+
+    const centerX = W * 0.5;
+    const centerY = H * 0.45;
+    const isCA = currentScreen === "america";
+
+    for (let i = 0; i < stars.length; i++) {
+      const st = stars[i];
+      st.twinkle += 0.04;
+      st.z -= (0.0018 + warpBoost * 0.016) * (0.4 + st.z);
+      st.x -= (target.ox - cam.ox) * 0.07 * st.z;
+      st.y -= (target.oy - cam.oy) * 0.07 * st.z;
+
+      if (st.z <= 0.08 || st.x < -1.3 || st.x > 1.3 || st.y < -1.3 || st.y > 1.3) {
+        st.x = R(-1, 1);
+        st.y = R(-1, 1);
+        st.z = 1.0;
+      }
+
+      const perspective = 1 / st.z;
+      const sxPos = centerX + st.x * centerX * perspective * 0.65;
+      const syPos = centerY + st.y * centerY * perspective * 0.65;
+      if (sxPos < -20 || sxPos > W + 20 || syPos < -20 || syPos > H + 20) continue;
+
+      const sizeR = Math.min(3.2, st.r * perspective * 0.55);
+      const blink = 0.65 + 0.35 * Math.sin(st.twinkle);
+      bx.globalAlpha = Math.min(0.9, ((1 - st.z) + 0.22) * blink) * (isCA ? 0.35 : 1);
+      bx.fillStyle = isCA ? (st.gold ? "#d4b60c" : "#64748b") : (st.gold ? "#ffd166" : "#bae6fd");
+      bx.beginPath();
+      bx.arc(sxPos, syPos, sizeR, 0, Math.PI * 2);
+      bx.fill();
+    }
+    bx.globalAlpha = 1;
+
+    updateAndDrawComets();
+
+    const baseSize = (isMobile ? Math.min(W, H) * 0.62 : Math.min(W, H) * 0.78) * cam.zoom;
+    const px = W * 0.5 + cam.ox * W * (isMobile ? 0.52 : 0.42);
+    const py = (isMobile ? H * 0.44 : H * 0.50) + cam.oy * H * 0.34;
+
+    const planetAlpha = Math.max(0, 1 - cam.morph * 1.15);
+    const shieldAlpha = Math.min(1, cam.morph * 1.15) * 0.92;
+
+    if (planetAlpha > 0.01) {
+      bx.save();
+      bx.translate(px, py);
+      bx.rotate(bodyAngle);
+      bx.scale(1 - cam.morph * 0.15, 1 - cam.morph * 0.15);
+      bx.globalAlpha = planetAlpha;
+      bx.drawImage(planetSprite, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+      bx.restore();
+    }
+
+    if (shieldAlpha > 0.01) {
+      const floatTilt = Math.sin(auroraPhase * 1.4) * 0.025;
+      const pulseScale = 0.88 + cam.morph * 0.12 + Math.sin(auroraPhase * 2) * 0.01;
+      bx.save();
+      bx.translate(px, py);
+      bx.rotate(floatTilt);
+      bx.scale(pulseScale, pulseScale);
+      bx.globalAlpha = shieldAlpha;
+      bx.drawImage(americaSprite, -baseSize / 2, -baseSize / 2, baseSize, baseSize);
+      bx.restore();
+    }
+  }
+
+  /* BESTIAS MÁGICAS ARTICULADAS */
+  const BEAST_TYPES = ["dragon-gold", "dragon-sky", "phoenix", "butterfly"];
+  let beasts = [];
+  let beastTimer = 25;
+
+  function spawnBeast(forceFront = false) {
+    if (currentScreen === "america") return;
+    const maxBeasts = isMobile ? 3 : 4;
+    if (beasts.length >= maxBeasts) return;
+
+    const fromLeft = Math.random() < 0.55;
+    const type = BEAST_TYPES[(Math.random() * BEAST_TYPES.length) | 0];
+    const scale = isMobile ? R(0.72, 0.95) : R(0.85, 1.15);
+    const yStart = R(H * 0.14, H * 0.82);
+    const speed = R(1.85, 3.05) * (fromLeft ? 1 : -1);
+    const front = forceFront ? true : Math.random() < 0.65;
+
+    beasts.push({
+      type,
+      x: fromLeft ? -75 : W + 75,
+      y: yStart,
+      baseY: yStart,
+      vx: speed,
+      dir: fromLeft ? 1 : -1,
+      scale,
+      phase: R(0, Math.PI * 2),
+      wingPhase: R(0, Math.PI * 2),
+      wingSpeed: type === "butterfly" ? 0.25 : 0.17,
+      amp: R(14, 28),
+      freq: R(0.018, 0.03),
+      front,
+      alpha: front ? 0.82 : 0.72,
+      sparks: []
+    });
+  }
+
+  function drawRealDragon(c, b, bodyColor, accentColor, membraneColor) {
+    const flap = Math.sin(b.wingPhase);
+    const backFlap = Math.sin(b.wingPhase - 0.32);
+    const wave = Math.sin(b.phase * 1.5) * 3.5;
+
+    c.save();
+    c.translate(b.x, b.y);
+    c.scale(b.dir * b.scale, b.scale);
+    c.globalAlpha = b.alpha;
+
+    if (Math.random() < 0.3 && b.sparks.length < 8) {
+      b.sparks.push({ x: -26, y: R(-3, 3), vx: R(-1.4, -0.5), vy: R(-0.5, 0.5), life: 20 });
+    }
+    for (let i = b.sparks.length - 1; i >= 0; i--) {
+      const sp = b.sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.life--;
+      if (sp.life <= 0) { b.sparks.splice(i, 1); continue; }
+      c.fillStyle = accentColor;
+      c.globalAlpha = (sp.life / 20) * b.alpha;
+      c.beginPath();
+      c.arc(sp.x, sp.y, 1.5, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.globalAlpha = b.alpha;
+
+    c.fillStyle = membraneColor;
+    c.beginPath();
+    c.moveTo(-1, -3);
+    c.lineTo(-10, -22 * backFlap - 8);
+    c.lineTo(-17, -14 * backFlap - 4);
+    c.lineTo(-23, -18 * backFlap - 2);
+    c.lineTo(-12, -5 * backFlap);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = bodyColor;
+    c.lineWidth = 3.2;
+    c.lineCap = "round";
+    c.beginPath();
+    c.moveTo(-11, 0);
+    c.quadraticCurveTo(-24, wave, -38, -wave);
+    c.stroke();
+
+    c.fillStyle = accentColor;
+    c.beginPath();
+    c.moveTo(-36, -wave);
+    c.lineTo(-43, -wave - 3.2);
+    c.lineTo(-39, -wave);
+    c.lineTo(-43, -wave + 3.2);
+    c.closePath();
+    c.fill();
+
+    c.fillStyle = accentColor;
+    for (let s = -4; s <= 6; s += 5) {
+      c.beginPath();
+      c.moveTo(s - 1.5, -3.5);
+      c.lineTo(s, -7.5);
+      c.lineTo(s + 1.5, -3.5);
+      c.fill();
+    }
+
+    c.fillStyle = bodyColor;
+    c.beginPath();
+    c.ellipse(-1, 0, 13, 4.2, -0.06, 0, Math.PI * 2);
+    c.fill();
+
+    c.beginPath();
+    c.moveTo(9, -2);
+    c.quadraticCurveTo(17, -8, 23, -6.5);
+    c.lineTo(31, -4.5);
+    c.lineTo(24, -2);
+    c.lineTo(12, 1.5);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = accentColor;
+    c.lineWidth = 1.5;
+    c.beginPath();
+    c.moveTo(21, -6.5);
+    c.lineTo(13, -12.5);
+    c.moveTo(19, -5.5);
+    c.lineTo(12, -9.5);
+    c.stroke();
+
+    c.fillStyle = "#fff3b0";
+    c.beginPath();
+    c.arc(24, -5, 1.2, 0, Math.PI * 2);
+    c.fill();
+
+    const tipX = -24;
+    const tipY = -26 * flap - 4;
+    const mid1X = -7;
+    const mid1Y = -18 * flap - 6;
+    const mid2X = -16;
+    const mid2Y = -12 * flap - 3;
+
+    c.fillStyle = membraneColor;
+    c.beginPath();
+    c.moveTo(2, -2);
+    c.lineTo(mid1X, mid1Y);
+    c.lineTo(tipX, tipY);
+    c.lineTo(mid2X, mid2Y - 4 * flap);
+    c.lineTo(-10, -4 * flap);
+    c.lineTo(-4, 0);
+    c.closePath();
+    c.fill();
+
+    c.strokeStyle = accentColor;
+    c.lineWidth = 2;
+    c.beginPath();
+    c.moveTo(2, -2);
+    c.lineTo(mid1X, mid1Y);
+    c.lineTo(tipX, tipY);
+    c.stroke();
+
+    c.restore();
+  }
+
+  function drawPhoenix(c, b) {
+    const flap = Math.sin(b.wingPhase);
+    c.save();
+    c.translate(b.x, b.y);
+    c.scale(b.dir * b.scale, b.scale);
+    c.globalAlpha = b.alpha;
+
+    c.strokeStyle = "#f59e0b";
+    c.lineWidth = 2;
+    for (let t = -1; t <= 1; t++) {
+      c.beginPath();
+      c.moveTo(-10, 0);
+      c.quadraticCurveTo(-23, t * 4 + Math.sin(b.phase) * 3, -34, t * 7);
+      c.stroke();
+    }
+
+    c.fillStyle = "#fbbf24";
+    c.beginPath();
+    c.ellipse(2, 0, 11, 4, -0.1, 0, Math.PI * 2);
+    c.fill();
+
+    c.beginPath();
+    c.arc(13, -3.5, 3.5, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "rgba(251, 191, 36, 0.82)";
+    c.beginPath();
+    c.moveTo(4, -2);
+    c.quadraticCurveTo(-5, -24 * flap - 6, -20, -18 * flap - 3);
+    c.lineTo(-11, -5 * flap);
+    c.lineTo(-3, 0);
+    c.closePath();
+    c.fill();
+
+    c.restore();
+  }
+
+  function drawButterfly(c, b) {
+    const flap = Math.abs(Math.cos(b.wingPhase));
+    c.save();
+    c.translate(b.x, b.y);
+    c.scale(b.dir * b.scale, b.scale);
+    c.globalAlpha = b.alpha;
+
+    c.fillStyle = "rgba(168, 85, 247, 0.78)";
+    c.beginPath();
+    c.ellipse(-2, -5 * flap - 2, 8, 10 * flap + 2, -0.3, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "rgba(56, 189, 248, 0.82)";
+    c.beginPath();
+    c.ellipse(-4, -2 * flap - 1, 5.5, 6.5 * flap + 2, -0.5, 0, Math.PI * 2);
+    c.fill();
+
+    c.fillStyle = "#fff3b0";
+    c.beginPath();
+    c.ellipse(0, 0, 6.5, 1.6, 0, 0, Math.PI * 2);
+    c.fill();
+
+    c.restore();
+  }
+
+  function updateAndDrawBeasts(frontLayer) {
+    if (currentScreen === "america") return;
+    const targetCtx = frontLayer ? fx : bx;
+    for (let i = beasts.length - 1; i >= 0; i--) {
+      const b = beasts[i];
+      if (!frontLayer) {
+        b.phase += b.freq;
+        b.wingPhase += b.wingSpeed;
+        b.x += b.vx;
+        b.y = b.baseY + Math.sin(b.phase) * b.amp;
+
+        if (b.x < -110 || b.x > W + 110) {
+          beasts.splice(i, 1);
+          continue;
+        }
+      }
+
+      if (b.front !== frontLayer) continue;
+
+      if (b.type === "dragon-gold") {
+        drawRealDragon(targetCtx, b, "#b45309", "#ffd166", "rgba(245, 158, 11, 0.42)");
+      } else if (b.type === "dragon-sky") {
+        drawRealDragon(targetCtx, b, "#0369a1", "#7dd3fc", "rgba(56, 189, 248, 0.40)");
+      } else if (b.type === "phoenix") {
+        drawPhoenix(targetCtx, b);
+      } else {
+        drawButterfly(targetCtx, b);
+      }
+    }
+  }
+
+  /* CONFETI DORADO */
+  let confetti = [];
+
+  function addPiece(x, y, vx, vy, burst) {
+    const maxCap = isMobile ? 75 : 125;
+    if (confetti.length >= maxCap) confetti.shift();
+
+    const maxLife = burst ? R(170, 260) : R(220, 310);
+    confetti.push({
+      x, y, vx, vy,
+      w: R(6.5, 11),
+      h: R(8.5, 14.5),
+      color: GOLD[(Math.random() * GOLD.length) | 0],
+      rot: R(0, Math.PI * 2),
+      vRot: R(-0.08, 0.08),
+      flip: R(0, Math.PI * 2),
+      vFlip: R(0.05, 0.11),
+      sway: R(0, Math.PI * 2),
+      drag: burst ? 0.965 : 0.993,
+      grav: burst ? 0.16 : 0.055,
+      maxVy: burst ? 3.3 : 2.0,
+      life: maxLife,
+      maxLife: maxLife
+    });
+  }
+
+  function burstGold(x, y, n) {
+    const safeN = Math.min(n, isMobile ? 45 : 75);
+    for (let i = 0; i < safeN; i++) {
+      const a = R(0, Math.PI * 2);
+      const s = R(3, 10.5);
+      addPiece(x, y, Math.cos(a) * s, Math.sin(a) * s - R(2, 5), true);
+    }
+  }
+
+  window.celebrate = function() {
+    burstGold(innerWidth * 0.5, innerHeight * 0.3, isMobile ? 42 : 75);
+    setTimeout(() => burstGold(innerWidth * 0.25, innerHeight * 0.35, isMobile ? 28 : 48), 220);
+    setTimeout(() => burstGold(innerWidth * 0.75, innerHeight * 0.35, isMobile ? 28 : 48), 420);
+  };
+
+  function tick() {
+    if (!paused) {
+      bx.clearRect(0, 0, W, H);
+      fx.clearRect(0, 0, W, H);
+
+      drawWorld();
+
+      if (currentScreen !== "america") {
+        beastTimer -= 1;
+        if (beastTimer <= 0) {
+          spawnBeast(Math.random() < 0.7);
+          beastTimer = R(95, 175);
+        }
+        updateAndDrawBeasts(false);
+      }
+
+      const rainCap = isMobile ? 52 : 85;
+      if (confetti.length < rainCap && Math.random() < 0.16) {
+        addPiece(R(0, W), -16, R(-0.35, 0.35), R(0.85, 1.5), false);
+      }
+
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.life -= 1;
+        if (p.life <= 0 || p.y > H + 35) {
+          confetti.splice(i, 1);
+          continue;
+        }
+
+        p.vx *= p.drag;
+        p.vy = Math.min(p.vy + p.grav, p.maxVy);
+        p.sway += 0.04;
+        p.rot += p.vRot;
+        p.flip += p.vFlip;
+        p.x += p.vx + Math.sin(p.sway) * 0.8;
+        p.y += p.vy;
+
+        const fadeRatio = Math.min(1, p.life / (p.maxLife * 0.28));
+
+        fx.save();
+        fx.translate(p.x, p.y);
+        fx.rotate(p.rot);
+        fx.scale(1, Math.cos(p.flip));
+        fx.globalAlpha = Math.max(0, fadeRatio * 0.92);
+        fx.fillStyle = p.color;
+        fx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        fx.restore();
+      }
+
+      if (currentScreen !== "america") {
+        updateAndDrawBeasts(true);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+
+  document.addEventListener("visibilitychange", () => {
+    paused = document.hidden;
+  });
+
+  document.addEventListener("click", e => {
+    const b = e.target.closest(".btn");
+    if (!b) return;
+    if (b.dataset.go) go(b.dataset.go);
+    if (b.dataset.act === "fiesta") celebrate();
+  });
+
+  $("#btn-ca-zoom").addEventListener("click", () => {
+    setShieldFocusMode(true);
+    target = { ox: 0.0, oy: -0.04, zoom: 1.85, morph: 1 };
+    warpBoost = 1.1;
+    burstGold(innerWidth * 0.5, innerHeight * 0.35, isMobile ? 26 : 50);
+    toast("¡Zoom fuerte al escudo! 🦅");
+  });
+
+  $("#btn-ca-reset").addEventListener("click", () => {
+    setShieldFocusMode(false);
+    target = { ...CAM_STATE.america };
+    warpBoost = 0.6;
+  });
+
+  const eo = $("#eo"), env = $("#env");
+  let opened = false;
+  env.addEventListener("click", () => {
+    if (opened || isTransitioning) return;
+    opened = true;
+    eo.classList.add("open");
+    const r = env.getBoundingClientRect();
+    burstGold(r.left + r.width / 2, r.top + 50, isMobile ? 40 : 65);
+    setTimeout(() => {
+      go("carta");
+      setTimeout(() => {
+        opened = false;
+        eo.classList.remove("open");
+      }, 1200);
+    }, 780);
+  });
+
+  const box = $("#box"), flip = $("#flip");
+  let done = false;
+  function openGift() {
+    if (done) return;
+    done = true;
+    flip.classList.add("on");
+    box.textContent = "🎊";
+    box.style.animation = "none";
+    $("#gh").textContent = "¡Recompensa reclamada! Toca el código para copiarlo.";
+    celebrate();
+  }
+  box.addEventListener("click", openGift);
+  flip.addEventListener("click", openGift);
+
+  $("#code").addEventListener("click", e => {
+    e.stopPropagation();
+    const txt = e.currentTarget.textContent.trim();
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt)
+        .then(() => toast("¡Código copiado! ✓"))
+        .catch(() => toast("Cópialo manualmente"));
+    } else {
+      toast("Cópialo manualmente");
+    }
+  });
+
+  function toast(m) {
+    const o = $("#toast");
+    o.textContent = m;
+    o.classList.add("show");
+    setTimeout(() => o.classList.remove("show"), 2300);
+  }
+
+  setTimeout(() => {
+    burstGold(innerWidth * 0.5, innerHeight * 0.2, isMobile ? 35 : 58);
+    spawnBeast(true);
+    spawnComet();
+  }, 350);
+})();
+</script>
+</body>
+</html>
